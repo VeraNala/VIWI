@@ -240,12 +240,14 @@ namespace VIWI.Modules.AutoLogin
             snap.HomeWorldName = player.HomeWorld.Value.Name.ExtractText();
 
             var worldSheet = DataManager.GetExcelSheet<World>();
+            var dcSheet = DataManager.GetExcelSheet<WorldDCGroupType>();
 
             var homeRow = worldSheet?.GetRow(player.HomeWorld.RowId);
             if (homeRow != null)
             {
-                snap.DataCenterID = (int)homeRow.Value.DataCenter.RowId;
-                snap.DataCenterName = homeRow.Value.DataCenter.Value.Name.ExtractText();
+                var homeDc = WorldDataCenter.GetId(homeRow.Value, dcSheet);
+                snap.DataCenterID = (int)homeDc;
+                snap.DataCenterName = dcSheet.GetRow(homeDc).Name.ExtractText();
             }
 
             snap.CurrentWorldName = player.CurrentWorld.Value.Name.ExtractText();
@@ -254,8 +256,9 @@ namespace VIWI.Modules.AutoLogin
             var currentRow = worldSheet?.GetRow(player.CurrentWorld.RowId);
             if (currentRow != null)
             {
-                snap.vDataCenterID = (int)currentRow.Value.DataCenter.RowId;
-                snap.vDataCenterName = currentRow.Value.DataCenter.Value.Name.ExtractText();
+                var currentDc = WorldDataCenter.GetId(currentRow.Value, dcSheet);
+                snap.vDataCenterID = (int)currentDc;
+                snap.vDataCenterName = dcSheet.GetRow(currentDc).Name.ExtractText();
             }
 
             string activeDcName = snap.Visiting && !string.IsNullOrWhiteSpace(snap.vDataCenterName) ? snap.vDataCenterName : snap.DataCenterName;
@@ -338,7 +341,11 @@ namespace VIWI.Modules.AutoLogin
             if (!_configuration.Enabled) return;
 
             var hWorld = snap.HomeWorldName;
-            var dc = snap.DataCenterID;
+            // A login saved before the data-center fix holds the region-wide group (Chaos for a
+            // Light world), so the data center is looked up again from the saved home world.
+            var dc = WorldDataCenter.TryGetId(DataManager.GetExcelSheet<World>(), DataManager.GetExcelSheet<WorldDCGroupType>(), hWorld, out var homeDc)
+                ? (int)homeDc
+                : snap.DataCenterID;
             var chara = snap.CharacterName;
             var cWorld = snap.CurrentWorldName;
             var index = _configuration.ServiceAccountIndex;
@@ -496,7 +503,7 @@ namespace VIWI.Modules.AutoLogin
 
                 if (visitingWorldRow != null)
                 {
-                    var visitingDc = (int)visitingWorldRow.Value.DataCenter.RowId;
+                    var visitingDc = (int)WorldDataCenter.GetId(visitingWorldRow.Value, DataManager.GetExcelSheet<WorldDCGroupType>());
 
                     if (visitingDc != 0 && visitingDc != dc)
                     {
@@ -668,7 +675,7 @@ namespace VIWI.Modules.AutoLogin
             var worldSheet = DataManager.GetExcelSheet<World>();
             var currWorldRow = worldSheet?.FirstOrDefault(row => row.Name.ExtractText().Equals(currWorld, StringComparison.Ordinal));
 
-            int currDc = currWorldRow != null ? (int)currWorldRow.Value.DataCenter.RowId : dc;
+            int currDc = currWorldRow != null ? (int)WorldDataCenter.GetId(currWorldRow.Value, DataManager.GetExcelSheet<WorldDCGroupType>()) : dc;
             bool sameDc = currDc == dc;
             string targetWorld = sameDc ? homeWorld : currWorld;
 
