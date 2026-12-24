@@ -3,17 +3,15 @@ namespace VIWI.Modules.Workshoppa.External;
 internal sealed class ExternalPluginHandler
 {
     private readonly IDalamudPluginInterface _pluginInterface;
-    private readonly IPluginLog _pluginLog;
     private readonly PandoraIpc _pandoraIpc;
 
     private bool? _pandoraState;
 
-    public ExternalPluginHandler(IDalamudPluginInterface pluginInterface, IPluginLog pluginLog)
+    public ExternalPluginHandler(IDalamudPluginInterface pluginInterface)
     {
         _pluginInterface = pluginInterface;
-        _pluginLog = pluginLog;
 
-        _pandoraIpc = new PandoraIpc(pluginInterface, pluginLog);
+        _pandoraIpc = new PandoraIpc(pluginInterface);
     }
 
     public bool Saved { get; private set; }
@@ -22,11 +20,11 @@ internal sealed class ExternalPluginHandler
     {
         if (Saved)
         {
-            _pluginLog.Information("Not overwriting external plugin state");
+            Log.Info("WorkshoppaExternal", "Not overwriting external plugin state");
             return;
         }
 
-        _pluginLog.Information("Saving external plugin state...");
+        Log.Info("WorkshoppaExternal", "Saving external plugin state...");
         SaveYesAlreadyState();
         SavePandoraState();
         Saved = true;
@@ -37,7 +35,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("YesAlready.StopRequests", out var data) &&
             !data.Contains(nameof(Workshoppa)))
         {
-            _pluginLog.Debug("Disabling YesAlready");
+            Log.Debug("WorkshoppaExternal", "Disabling YesAlready");
             data.Add(nameof(Workshoppa));
         }
     }
@@ -45,7 +43,7 @@ internal sealed class ExternalPluginHandler
     private void SavePandoraState()
     {
         _pandoraState = _pandoraIpc.DisableIfNecessary();
-        _pluginLog.Information($"Previous pandora feature state: {_pandoraState}");
+        Log.Info("WorkshoppaExternal", $"Previous pandora feature state: {_pandoraState}");
     }
 
     /// <summary>
@@ -57,7 +55,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("TextAdvance.StopRequests", out var data) &&
             !data.Contains(nameof(Workshoppa)))
         {
-            _pluginLog.Debug("Disabling textadvance");
+            Log.Debug("WorkshoppaExternal", "Disabling textadvance");
             data.Add(nameof(Workshoppa));
         }
     }
@@ -79,14 +77,14 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("YesAlready.StopRequests", out var data) &&
             data.Contains(nameof(Workshoppa)))
         {
-            _pluginLog.Debug("Restoring YesAlready");
+            Log.Debug("WorkshoppaExternal", "Restoring YesAlready");
             data.Remove(nameof(Workshoppa));
         }
     }
 
     private void RestorePandora()
     {
-        _pluginLog.Information($"Restoring previous pandora state: {_pandoraState}");
+        Log.Info("WorkshoppaExternal", $"Restoring previous pandora state: {_pandoraState}");
         if (_pandoraState == true)
             _pandoraIpc.Enable();
     }
@@ -96,7 +94,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("TextAdvance.StopRequests", out var data) &&
             data.Contains(nameof(Workshoppa)))
         {
-            _pluginLog.Debug("Restoring textadvance");
+            Log.Debug("WorkshoppaExternal", "Restoring textadvance");
             data.Remove(nameof(Workshoppa));
         }
     }

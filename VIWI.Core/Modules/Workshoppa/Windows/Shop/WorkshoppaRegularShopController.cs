@@ -107,7 +107,7 @@ internal sealed unsafe class RegularShopController : IDisposable
         }
         if (AddonHelpers.TryGetAddonByName(_gameGui, _addonName, out AtkUnitBase* addonShop) && AddonState.IsAddonReady(addonShop) && _closeShopRequested)
         {
-            _log.Information("[Workshoppa] Closing Shop window after completed purchase.");
+            Log.Info("ShopController", "[Workshoppa] Closing Shop window after completed purchase.");
             addonShop->FireCallbackInt(-1);
             _closeShopRequested = false;
         }
@@ -180,7 +180,7 @@ internal sealed unsafe class RegularShopController : IDisposable
 
         if (PurchaseState.IsAwaitingYesNo && _lastPurchaseAttempt != DateTime.MinValue && DateTime.Now - _lastPurchaseAttempt > TimeSpan.FromSeconds(3))
         {
-            _log.Warning("[Shop] Purchase step timed out. Retrying.");
+            Log.Warn("ShopController", "[Shop] Purchase step timed out. Retrying.");
 
             PurchaseState.IsAwaitingYesNo = false;
             PurchaseState.NextStep = DateTime.Now;
@@ -193,7 +193,7 @@ internal sealed unsafe class RegularShopController : IDisposable
             _closeShopRequested = true;
             PurchaseState = null;
             PurchaseItemId = null;
-            _log.Warning($"No free inventory slots, can't buy more {ItemForSale.Value.ItemName}");
+            Log.Warn("ShopController", $"No free inventory slots, can't buy more {ItemForSale.Value.ItemName}");
             _parent.RestoreExternalPluginState();
             _parent.NotifyAutoBuyCompleted(itemId, desired, owned);
             return;
@@ -204,7 +204,7 @@ internal sealed unsafe class RegularShopController : IDisposable
             if (PurchaseState.NextStep <= DateTime.Now && AddonHelpers.TryGetAddonByName(_gameGui, _addonName, out AtkUnitBase* addonShop))
             {
                 int buyNow = Math.Min(PurchaseState.ItemsLeftToBuy, maxStackSize);
-                _log.Information($"Buying {buyNow}x {ItemForSale.Value.ItemName}");
+                Log.Info("ShopController", $"Buying {buyNow}x {ItemForSale.Value.ItemName}");
                 _parent.TriggerPurchase(addonShop, buyNow);
                 PurchaseState.NextStep = DateTime.MaxValue;
                 PurchaseState.IsAwaitingYesNo = true;
@@ -215,7 +215,7 @@ internal sealed unsafe class RegularShopController : IDisposable
         _closeShopRequested = true;
         PurchaseState = null;
         PurchaseItemId = null;
-        _log.Information($"Stopping item purchase (desired = {desired}, owned = {owned})");
+        Log.Info("ShopController", $"Stopping item purchase (desired = {desired}, owned = {owned})");
         _parent.RestoreExternalPluginState();
         _parent.NotifyAutoBuyCompleted(itemId, desired, owned);
         return;

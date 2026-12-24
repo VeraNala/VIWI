@@ -67,7 +67,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
     {
         Instance = this;
         base.Initialize(config);
-        _externalPluginHandler = new ExternalPluginHandler(PluginInterface, PluginLog);
+        _externalPluginHandler = new ExternalPluginHandler(PluginInterface);
         _workshopCache = new WorkshopCache(DataManager, PluginLog);
         _gameStrings = new(DataManager, PluginLog);
 
