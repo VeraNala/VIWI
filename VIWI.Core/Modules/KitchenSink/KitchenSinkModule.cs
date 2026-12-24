@@ -33,8 +33,8 @@ namespace VIWI.Modules.KitchenSink
         private Leves? _leves;
         public AutoRetainerIPC? GetAutoRetainer() => _autoRetainer;
 
-        private EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>? _gcRankHook;
-        private static unsafe byte GrandCompanyRankDetour(CSPlayerState* thisPtr) => 17;
+        /*private EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>? _gcRankHook;
+        private static unsafe byte GrandCompanyRankDetour(CSPlayerState* thisPtr) => 17;*/
         /*internal static ref byte ActiveRender => ref Unsafe.AddByteOffset(
                                                                      ref Unsafe.AsRef<byte>(FFXIVClientStructs.FFXIV.Client.Graphics.Render.Manager.Instance()),
                                                                      0x38358
@@ -62,12 +62,12 @@ namespace VIWI.Modules.KitchenSink
         }
         public override void Enable()
         {
-            _gcRankHook ??= new EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>(
+            /*_gcRankHook ??= new EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>(
                 (nint)CSPlayerState.MemberFunctionPointers.GetGrandCompanyRank,
                 GrandCompanyRankDetour,
                 false);
 
-            _gcRankHook.Enable();
+            _gcRankHook.Enable();*/
             _autoRetainer ??= new AutoRetainerIPC();
 
             _characterSwitch ??= new CharacterSwitch(
@@ -139,8 +139,8 @@ namespace VIWI.Modules.KitchenSink
         }
         public override void Disable()
         {
-            _gcRankHook?.Disable();
-            _gcRankHook = null;
+            /*_gcRankHook?.Disable();
+            _gcRankHook = null;*/
 
             PluginInterface.UiBuilder.Draw -= _windowSystem.Draw;
 
