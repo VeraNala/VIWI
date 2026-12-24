@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace VIWI.Modules.Workshoppa.GameData;
 
 internal sealed class WorkshopCraftPhase

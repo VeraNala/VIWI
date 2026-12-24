@@ -1,16 +1,11 @@
 using Dalamud.Game.Command;
 using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
-using Dalamud.Plugin.Services;
 using ECommons.Reflection;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Reflection;
 
 namespace VIWI.Modules.KitchenSink.Commands;
@@ -63,13 +58,13 @@ internal sealed class DropboxQueue : IDisposable
 
 		public void ClearQueue()
 		{
-			if (TryGetItemQuantities(out IDalamudPlugin? _, out IDictionary? itemQuantities))
+			if (TryGetItemQuantities(out object? _, out IDictionary? itemQuantities))
 			{
 				itemQuantities.Clear();
 			}
 		}
         private bool TryGetItemQuantities(
-            [NotNullWhen(true)] out IDalamudPlugin? dropboxPlugin,
+            [NotNullWhen(true)] out object? dropboxPlugin,
             [NotNullWhen(true)] out IDictionary? itemQuantities)
         {
             if (!DalamudReflector.TryGetDalamudPlugin("Dropbox", out var plugin, suppressErrors: true, ignoreCache: false))

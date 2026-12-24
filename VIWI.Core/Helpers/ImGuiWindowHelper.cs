@@ -1,5 +1,3 @@
-using System;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
 
 namespace VIWI.Helpers;

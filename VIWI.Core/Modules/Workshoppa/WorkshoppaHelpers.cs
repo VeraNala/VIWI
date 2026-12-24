@@ -1,20 +1,6 @@
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
-using Dalamud.Plugin.Services;
-using ECommons;
-using ECommons.Automation;
-using ECommons.Configuration;
-using ECommons.DalamudServices;
-using ECommons.GameHelpers;
-using ECommons.Logging;
 using Lumina.Excel.Sheets;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Numerics;
-using System.Text.RegularExpressions;
-using System.Windows.Forms.VisualStyles;
 
 namespace VIWI.Modules.Workshoppa
 {

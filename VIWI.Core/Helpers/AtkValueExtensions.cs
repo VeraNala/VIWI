@@ -5,7 +5,6 @@ using Lumina.Text.ReadOnly;
 
 namespace VIWI.Helpers;
 
-
 internal static unsafe class AtkValueExtensions
 {
     public static unsafe string? ReadAtkString(this AtkValue atkValue)

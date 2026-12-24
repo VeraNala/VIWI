@@ -1,18 +1,10 @@
-using Dalamud.Game.Addon.Lifecycle;
-using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
-using Dalamud.Plugin.Services;
-using ECommons.Configuration;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
-using VIWI.Helpers;
 using VIWI.Modules.Workshoppa.GameData;
-using static VIWI.Core.VIWIContext;
+using static VIWI.Core.GlobalServices;
 using static VIWI.Modules.Workshoppa.WorkshoppaConfig;
 
 namespace VIWI.Modules.Workshoppa;
@@ -94,7 +86,7 @@ internal sealed partial class WorkshoppaModule
         }
         _stallTicks = 0;
         _lastProgressAt = DateTime.Now;
-        PluginLog.Information("[Workshoppa] Leveling runtime state FULL reset.");
+        Log.Info(Name, "Leveling runtime state FULL reset.");
     }
     private void ClampLevelingTargetsByCurrentLevel(IPlayerState ps)
     {
@@ -110,7 +102,7 @@ internal sealed partial class WorkshoppaModule
 
             active = false;
             SaveConfig();
-            PluginLog.Information($"[Workshoppa] Auto-disabled {label}: current {current} >= target {target}.");
+            Log.Info(Name, "Auto-disabled {label}: current {current} >= target {target}.");
         }
 
         if (crp != null) Clamp(ref _configuration.CrpTargetActive, ps.GetClassJobLevel(crp.Value), _configuration.CrpTargetLevel, "CRP");
@@ -146,7 +138,7 @@ internal sealed partial class WorkshoppaModule
             }
             else if (_mergePending && SelectSelectString("Nothing", 3, s => s == "Nothing."))
             {
-                PluginLog.Information("Merge Requested, Exiting menu.");
+                Log.Info(Name, "Merge Requested, Exiting menu.");
                 CurrentStage = Stage.MergeStacks;
                 _continueAt = DateTime.Now.AddSeconds(0.25);
             }
@@ -157,7 +149,7 @@ internal sealed partial class WorkshoppaModule
             }
             else if (SelectSelectString("advance", 0, s => s.StartsWith("Advance to the next phase of production.", StringComparison.Ordinal)))
             {
-                PluginLog.Information("Phase is complete");
+                Log.Info(Name, "Phase is complete");
 
                 _configuration.CurrentlyCraftedItem!.PhasesComplete++;
                 _configuration.CurrentlyCraftedItem!.ContributedItemsInCurrentPhase = new();
@@ -168,25 +160,25 @@ internal sealed partial class WorkshoppaModule
             }
             else if (SelectSelectString("complete", 0, s => s.StartsWith("Complete the construction of", StringComparison.Ordinal)))
             {
-                PluginLog.Information("Item is almost complete, confirming last cutscene");
+                Log.Info(Name, "Item is almost complete, confirming last cutscene");
                 CurrentStage = Stage.TargetFabricationStation;
                 _continueAt = DateTime.Now.AddSeconds(1.5);
             }
             else if (SelectSelectString("collect", 0, s => s == "Collect finished product."))
             {
-                PluginLog.Information("Item is complete");
+                Log.Info(Name, "Item is complete");
                 CurrentStage = Stage.ConfirmCollectProduct;
                 _continueAt = DateTime.Now.AddSeconds(0.25);
             }
             else if (_configuration.Mode == TurnInMode.Leveling && SelectSelectString("Nothing", 1, s => s == "Nothing." && !AllLevelingMaterialsExhausted()))
             {
-                PluginLog.Information("No Project Available, Materials not yet Exhausted, Restarting,");
+                Log.Info(Name, "No Project Available, Materials not yet Exhausted, Restarting,");
                 CurrentStage = Stage.TakeItemFromQueue;
                 _continueAt = DateTime.Now.AddSeconds(0.2);
             }
             else if (_configuration.Mode == TurnInMode.Leveling && SelectSelectString("Nothing", 1, s => s == "Nothing." && AllLevelingMaterialsExhausted()))
             {
-                PluginLog.Information("No Project or Materials Available, Stopping Leveling,");
+                Log.Info(Name, "No Project or Materials Available, Stopping Leveling,");
                 CurrentStage = Stage.RequestStop;
                 _configuration.CurrentlyCraftedItem = null;
                 SaveConfig();
@@ -602,7 +594,7 @@ internal sealed partial class WorkshoppaModule
     private unsafe void RequestPostSetup(AddonEvent type, AddonArgs addon)
     {
         var addonRequest = (AddonRequest*)addon.Addon.Address;
-        PluginLog.Verbose($"{nameof(RequestPostSetup)}: {CurrentStage}, {addonRequest->EntryCount}");
+            Log.Verbose(Name, $"{nameof(RequestPostSetup)}: {CurrentStage}, {addonRequest->EntryCount}");
         if (CurrentStage != Stage.OpenRequestItemWindow)
             return;
 
@@ -640,7 +632,7 @@ internal sealed partial class WorkshoppaModule
 
     private unsafe void RequestPostRefresh(AddonEvent type, AddonArgs addon)
     {
-        PluginLog.Verbose($"{nameof(RequestPostRefresh)}: {CurrentStage}");
+        Log.Verbose(Name, $"{nameof(RequestPostRefresh)}: {CurrentStage}");
         if (CurrentStage != Stage.ConfirmRequestItemWindow)
             return;
 

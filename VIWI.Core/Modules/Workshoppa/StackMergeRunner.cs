@@ -1,8 +1,4 @@
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 public sealed unsafe class StackMergeRunner : IDisposable
 {

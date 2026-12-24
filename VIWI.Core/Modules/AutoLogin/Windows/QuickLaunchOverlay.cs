@@ -1,25 +1,22 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using Dalamud.Interface.Windowing;
-using ECommons;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Numerics;
-using VIWI.Helpers;
-using static VIWI.Core.VIWIContext;
+using VIWI.Services.Login;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Modules.AutoLogin.Windows
 {
     internal sealed unsafe class QuickLaunchOverlay : Window
     {
+        private LoginToolsService LoginTools => CorePlugin.LoginTools;
+        private LoginService Login => LoginTools.Login;
+        private ClientRestartService Restart => LoginTools.Restart;
         private ISharedImmediateTexture? _viwiIcon;
 
         public QuickLaunchOverlay()
-            : base("VIWI AutoLogin QuickLaunch##VIWI_AutoLoginQuickLaunch",
+            : base("VIWI QuickLaunch##VIWI_QuickLaunch",
                   ImGuiWindowFlags.AlwaysAutoResize |
                   ImGuiWindowFlags.NoCollapse |
                   ImGuiWindowFlags.NoTitleBar |
@@ -47,8 +44,8 @@ namespace VIWI.Modules.AutoLogin.Windows
         }
         public override bool DrawConditions()
         {
-            var module = AutoLoginModule.Instance;
-            var config = module?._configuration;
+            var module = QuickLaunchModule.Instance;
+            var config = CoreConfig.LoginTools;
             if (module == null || config == null || !config.QuickLaunchEnabled)
                 return false;
 
@@ -57,10 +54,21 @@ namespace VIWI.Modules.AutoLogin.Windows
 
         public override void Draw()
         {
-            var module = AutoLoginModule.Instance;
-            var config = module?._configuration;
+            var module = QuickLaunchModule.Instance;
+            var config = CoreConfig.LoginTools;
             if (module == null || config == null || !config.QuickLaunchEnabled)
                 return;
+
+            bool ctrlHeld = ImGui.GetIO().KeyCtrl;
+
+            bool canMultiLaunch =
+                !string.IsNullOrWhiteSpace(config.ClientLaunchPath);
+
+            bool multiLaunchMode = ctrlHeld && canMultiLaunch;
+
+            bool restartBusy = Restart.IsBusy || config.RestartingClient;
+
+            bool disableRegionButtons = restartBusy || (ctrlHeld ? !canMultiLaunch : ClientState.IsLoggedIn || Login.IsBusy);
 
             SizeConstraints = new WindowSizeConstraints
             {
@@ -68,7 +76,7 @@ namespace VIWI.Modules.AutoLogin.Windows
                 MaximumSize = new Vector2(380f * ImGuiHelpers.GlobalScale, ImGui.GetWindowViewport().Size.Y * 0.5f)
             };
 
-            const string title = "VIWI - AutoLogin";
+            const string title = "VIWI - QuickLaunch";
 
             float iconSize = 24f * ImGuiHelpers.GlobalScale;
             float spacing = ImGui.GetStyle().ItemSpacing.X;
@@ -86,6 +94,16 @@ namespace VIWI.Modules.AutoLogin.Windows
             if (_viwiIcon != null && _viwiIcon.TryGetWrap(out var wrap, out _))
             {
                 ImGui.Image(wrap.Handle, new Vector2(iconSize, iconSize));
+
+                if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
+                    CorePlugin.DashboardWindow?.Toggle();
+
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                    ImGui.SetTooltip("Meow");
+                }
+
                 ImGui.SameLine();
             }
 
@@ -96,16 +114,22 @@ namespace VIWI.Modules.AutoLogin.Windows
             ImGui.Separator();
             ImGuiHelpers.ScaledDummy(2);
 
-            if (module.IsAutoLoginRunning())
+            if (Restart.IsBusy || config.RestartingClient)
             {
-                var snap = config.LastByRegion?.GetValueOrDefault(config.CurrentRegion);
+                ImGui.TextDisabled("Restarting client... Bye Bye!");
+                return;
+            }
+
+            if (Login.IsRunning)
+            {
+                var snap = Login.CurrentSnapshot;
 
                 if (snap != null && !string.IsNullOrWhiteSpace(snap.CharacterName))
                     ImGui.TextDisabled($"Logging In: {snap.CharacterName}@{snap.HomeWorldName}");
                 else
                     ImGui.TextDisabled("AutoLogin is running...");
 
-                ImGui.TextDisabled("Click button or Hold Shift to cancel");
+                ImGui.TextDisabled("Click button to cancel");
 
                 ImGuiHelpers.ScaledDummy(3);
 
@@ -114,11 +138,11 @@ namespace VIWI.Modules.AutoLogin.Windows
 
                 if (ImGui.Button("Stop AutoLogin", new Vector2(fullWidth, height)))
                 {
-                    module.StopAutoLogin();
+                    Login.Stop();
                 }
 
             }
-            else
+            if (!Login.IsRunning || multiLaunchMode)
             {
                 var regions = new[] { LoginRegion.NA, LoginRegion.EU, LoginRegion.OCE, LoginRegion.JP };
 
@@ -173,31 +197,57 @@ namespace VIWI.Modules.AutoLogin.Windows
                     float buttonWidth = sharedButtonWidth;
                     float buttonHeight = ImGui.GetFrameHeight() * buttonHeightScale;
 
-                    using (ImRaii.Disabled(module.IsBusyForQuickLaunch()))
+                    using (ImRaii.PushId((int)e.Region))
+                    using (ImRaii.Disabled(disableRegionButtons))
+                    using (ImRaii.PushColor(ImGuiCol.Button, new Vector4(0.16f, 0.36f, 0.23f, 1f), multiLaunchMode)
+                        .Push(ImGuiCol.ButtonHovered, new Vector4(0.22f, 0.48f, 0.30f, 1f), multiLaunchMode)
+                        .Push(ImGuiCol.ButtonActive, new Vector4(0.12f, 0.28f, 0.18f, 1f), multiLaunchMode))
                     {
-                        if (ImGui.Button(displayLabel, new Vector2(buttonWidth, buttonHeight)))
+                        if (ImGui.Button( displayLabel, new Vector2(buttonWidth, buttonHeight)))
                         {
-                            module.QuickLaunchToRegion(e.Region);
+                            if (multiLaunchMode)
+                                module.LaunchNewClient(e.Region);
+                            else
+                                module.QuickLaunchToRegion(e.Region);
                         }
                     }
 
                     if (ImGui.IsItemHovered() && displayLabel != rawLabel)
                         ImGui.SetTooltip(rawLabel);
                 }
-                bool canRestart = config.SkipAuthError && !string.IsNullOrWhiteSpace(config.ClientLaunchPath);
-                bool ctrlHeld = ImGui.GetIO().KeyCtrl;
+                if (canMultiLaunch)
+                {
+                    ImGuiHelpers.ScaledDummy(1);
+
+                    string text = multiLaunchMode ? "Open a new client and login to char." : "Hold CTRL to launch a new client";
+
+                    float textWidth = ImGui.CalcTextSize(text).X;
+                    float availWidth = ImGui.GetContentRegionAvail().X;
+
+                    ImGui.SetCursorPosX(ImGui.GetCursorPosX() +
+                        Math.Max(0f, (availWidth - textWidth) * 0.5f));
+
+                    if (multiLaunchMode)
+                        ImGui.TextColored(new Vector4(0.45f, 0.85f, 0.55f, 1f), text);
+                    else
+                        ImGui.TextDisabled(text);
+                }
+                bool canRestart = config.AuthErrorEnabled && !string.IsNullOrWhiteSpace(config.ClientLaunchPath);
 
                 if (canRestart)
                 {
                     ImGuiHelpers.ScaledDummy(2);
 
-                    float fullWidth = regionColumnWidth + sharedButtonWidth;
+                    float fullWidth = regionColumnWidth + ImGui.GetStyle().ItemSpacing.X + sharedButtonWidth;
+
                     float height = ImGui.GetFrameHeight() * 1.15f;
 
-                    using (ImRaii.Disabled(!ctrlHeld))
+                    using (ImRaii.Disabled(!ctrlHeld || Restart.IsBusy || config.RestartingClient))
                     {
                         if (ImGui.Button("Restart Client", new Vector2(fullWidth, height)))
-                            module.RequestClientRestart(config.CurrentRegion);
+                        {
+                            Restart.RequestClientRestart(config.CurrentRegion);
+                        }
                     }
 
                     if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
@@ -275,8 +325,8 @@ namespace VIWI.Modules.AutoLogin.Windows
         }
         private float ComputeDesiredWindowWidth()
         {
-            var module = AutoLoginModule.Instance;
-            var config = module?._configuration;
+            var module = QuickLaunchModule.Instance;
+            var config = CoreConfig.LoginTools;
             if (module == null || config == null)
                 return 300f * ImGuiHelpers.GlobalScale;
 
@@ -287,7 +337,7 @@ namespace VIWI.Modules.AutoLogin.Windows
             float spacing = ImGui.GetStyle().ItemSpacing.X;
             float windowPadding = ImGui.GetStyle().WindowPadding.X * 2f;
 
-            float titleWidth = ImGui.CalcTextSize("VIWI - AutoLogin").X + iconSize + spacing;
+            float titleWidth = ImGui.CalcTextSize("VIWI - QuickLaunch").X + iconSize + spacing;
 
             float regionColumnWidth = ImGui.CalcTextSize("[OCE]  ").X;
             float maxTextWidth = 220f * ImGuiHelpers.GlobalScale;

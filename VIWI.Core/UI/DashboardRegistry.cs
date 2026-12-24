@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using VIWI.Core;
 using VIWI.UI.Pages;
 
 namespace VIWI.UI
@@ -18,8 +16,8 @@ namespace VIWI.UI
         public static bool ShouldShowPage(IDashboardPage page)
         {
             return !page.RequiresUnlock
-                || VIWIContext.CoreConfig?.Unlocked == true
-                || VIWIContext.CoreConfig?.SillyMode == true;
+                || GlobalServices.CoreConfig?.Unlocked == true
+                || GlobalServices.CoreConfig?.SillyMode == true;
         }
     }
 }

@@ -1,10 +1,4 @@
-using Dalamud.Interface.Windowing;
-using Dalamud.IoC;
-using Dalamud.Plugin;
-using Dalamud.Plugin.Services;
-using ECommons;
-using ECommons.Configuration;
-using VIWI.UI.Windows;
+using VIWI.Services.Login;
 
 namespace VIWI.Core;
 
@@ -12,105 +6,99 @@ public sealed class VIWIPlugin : IDalamudPlugin
 {
     public static string Name => "VIWI Core";
     public static VIWIPlugin Instance { get; private set; } = null!;
-    [PluginService] internal static IPluginLog PluginLog { get; private set; } = null!;
-    [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
-    [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
-    [PluginService] internal static IClientState ClientState { get; private set; } = null!;
-    [PluginService] internal static IPlayerState PlayerState { get; private set; } = null!;
-    [PluginService] internal static IObjectTable ObjectTable { get; private set; } = null!;
-    [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
-    [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
-    [PluginService] internal static IGameGui GameGui { get; private set; } = null!;
-    [PluginService] internal static IFramework Framework { get; private set; } = null!;
-    [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
-    [PluginService] internal static ISigScanner SigScanner { get; private set; } = null!;
-    [PluginService] internal static IGameInteropProvider HookProvider { get; private set; } = null!;
-    [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
-    [PluginService] internal static IChatGui ChatGui { get; private set; } = null!;
-    [PluginService] internal static ICondition Condition { get; private set; } = null!;
-    [PluginService] internal static INotificationManager NotificationManager { get; private set; } = null!;
-    [PluginService] internal static IDtrBar DtrBar { get; private set; } = null!;
-    [PluginService] internal static IKeyState KeyState { get; private set; } = null!;
+
+    private readonly IDalamudPluginInterface pluginInterface;
+    private readonly ICommandManager commandManager;
+    internal LoginToolsService LoginTools { get; private set; }
 
     internal readonly WindowSystem WindowSystem = new("VIWI");
     internal MainDashboardWindow? DashboardWindow;
 
     public VIWIPlugin(
-            IDalamudPluginInterface pluginInterface,
-            IPluginLog pluginLog,
-            IClientState clientState,
-            ITargetManager targetManager,
-            IPlayerState playerState,
-            IObjectTable objectTable,
-            IDataManager dataManager,
-            ITextureProvider textureProvider,
-            IGameGui gameGui,
-            IFramework framework,
-            ICommandManager commandManager,
-            ISigScanner sigScanner,
-            IGameInteropProvider hookProvider,
-            IAddonLifecycle addonLifecycle,
-            IChatGui chatGui,
-            ICondition condition,
-            INotificationManager notificationManager,
-            IDtrBar dtrBar,
-            IKeyState keyState)
+    IDalamudPluginInterface pluginInterface,
+    IClientState clientState,
+    ITargetManager targetManager,
+    IPlayerState playerState,
+    IObjectTable objectTable,
+    IDataManager dataManager,
+    ITextureProvider textureProvider,
+    IGameGui gameGui,
+    IFramework framework,
+    ICommandManager commandManager,
+    ISigScanner sigScanner,
+    IGameInteropProvider hookProvider,
+    IAddonLifecycle addonLifecycle,
+    IChatGui chatGui,
+    ICondition condition,
+    INotificationManager notificationManager,
+    IDtrBar dtrBar,
+    IKeyState keyState)
     {
         Instance = this;
-        PluginInterface = pluginInterface;
 
-        var raw = PluginInterface.GetPluginConfig();
+        GlobalServices.Initialize(
+            corePlugin: this,
+            pluginInterface: pluginInterface,
+            clientState: clientState,
+            targetManager: targetManager,
+            playerState: playerState,
+            objectTable: objectTable,
+            dataManager: dataManager,
+            textureProvider: textureProvider,
+            gameGui: gameGui,
+            framework: framework,
+            commandManager: commandManager,
+            sigScanner: sigScanner,
+            hookProvider: hookProvider,
+            addonLifecycle: addonLifecycle,
+            chatGui: chatGui,
+            condition: condition,
+            notificationManager: notificationManager,
+            dtrBar: dtrBar,
+            keyState: keyState);
+
+        this.pluginInterface = pluginInterface;
+        this.commandManager = commandManager;
+
+        var raw = pluginInterface.GetPluginConfig();
+
         if (raw != null && raw is not VIWIConfig)
-            PluginLog.Warning($"[VIWI] CONFIG mismatch: {raw.GetType().FullName} (expected {typeof(VIWIConfig).FullName}). Recreating defaults.");
+            Log.Warn("Core", $"CONFIG mismatch: {raw.GetType().FullName} (expected {typeof(VIWIConfig).FullName}). Recreating defaults.");
 
         var config = raw as VIWIConfig ?? new VIWIConfig();
-        config.Initialize(PluginInterface);
+        config.Initialize(pluginInterface);
 
-        VIWIContext.CorePlugin = this;
-        VIWIContext.CoreConfig = config;
-        VIWIContext.PluginInterface = pluginInterface;
-        VIWIContext.PluginLog = pluginLog;
-        VIWIContext.TargetManager = targetManager;
-        VIWIContext.ClientState = clientState;
-        VIWIContext.PlayerState = playerState;
-        VIWIContext.ObjectTable = objectTable;
-        VIWIContext.DataManager = dataManager;
-        VIWIContext.TextureProvider = textureProvider;
-        VIWIContext.GameGui = gameGui;
-        VIWIContext.Framework = framework;
-        VIWIContext.CommandManager = commandManager;
-        VIWIContext.SigScanner = sigScanner;
-        VIWIContext.HookProvider = hookProvider;
-        VIWIContext.AddonLifecycle = addonLifecycle;
-        VIWIContext.ChatGui = chatGui;
-        VIWIContext.Condition = condition;
-        VIWIContext.NotificationManager = notificationManager;
-        VIWIContext.DtrBar = dtrBar;
-        VIWIContext.KeyState = keyState;
+        GlobalServices.CoreConfig = config;
 
-        ECommonsMain.Init(pluginInterface, this, [Module.DalamudReflector]);
-        PluginLog.Information("Core + ECommons initialized.");
+        ECommonsMain.Init(
+            pluginInterface,
+            this,
+            [Module.DalamudReflector]);
+
+        Log.Info("Core", "ECommons loaded.");
 
         DashboardWindow = new MainDashboardWindow(config);
-        VIWIContext.DashboardWindow = DashboardWindow;
+        GlobalServices.DashboardWindow = DashboardWindow;
+
         WindowSystem.AddWindow(DashboardWindow);
-        PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
-        PluginInterface.UiBuilder.OpenMainUi += ToggleMainUI;
-        PluginInterface.UiBuilder.OpenConfigUi += ToggleMainUI;
-        commandManager.AddHandler("/viwi", new Dalamud.Game.Command.CommandInfo(OnCommand)
-        {
-            HelpMessage = "Opens the VIWI dashboard."
-        });
+
+        pluginInterface.UiBuilder.Draw += WindowSystem.Draw;
+        pluginInterface.UiBuilder.OpenMainUi += ToggleMainUI;
+        pluginInterface.UiBuilder.OpenConfigUi += ToggleMainUI;
+
+        commandManager.AddHandler("/viwi", new Dalamud.Game.Command.CommandInfo(OnCommand){HelpMessage = "Opens the VIWI dashboard.",});
+
+        LoginTools = new LoginToolsService(config.LoginTools, config.Save);
 
         ModuleManager.Initialize(config);
     }
 
     public void Dispose()
     {
-        CommandManager.RemoveHandler("/viwi");
-        PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
-        PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUI;
-        PluginInterface.UiBuilder.OpenConfigUi -= ToggleMainUI;
+        commandManager.RemoveHandler("/viwi");
+        pluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
+        pluginInterface.UiBuilder.OpenMainUi -= ToggleMainUI;
+        pluginInterface.UiBuilder.OpenConfigUi -= ToggleMainUI;
 
         if (DashboardWindow is not null)
         {
@@ -119,8 +107,9 @@ public sealed class VIWIPlugin : IDalamudPlugin
         }
 
         ModuleManager.Dispose();
+        LoginTools.Dispose();
         ECommonsMain.Dispose();
-        PluginLog.Information("Core + ECommons unloaded.");
+        Log.Info(Name, "ECommons unloaded.");
     }
 
     private void ToggleMainUI() => DashboardWindow?.Toggle();

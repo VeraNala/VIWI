@@ -6,7 +6,7 @@
   "MinimumDalamudVersion": "15.0.0",
   "Punchline": "Vera's Integrated World Improvements",
   "Description": "A collection of plugins-turned-modules, QoL improvements, and Automation features.",
-  "Tags": [ "VIWI", "viwi", "Vera", "Workshoppa", "Deliveroo", "AutoLogin", "Login", "AoE" ],
+  "Tags": [ "VIWI", "viwi", "Vera", "Workshoppa", "Deliveroo", "AutoLogin", "Login", "DDoS" ],
   "RepoUrl": "https://github.com/VeraNala/VIWI",
   "IconUrl": "https://raw.githubusercontent.com/VeraNala/VIWI/master/VIWI.Core/VIWI.png"
 }

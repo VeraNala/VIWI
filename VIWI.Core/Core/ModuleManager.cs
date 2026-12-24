@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using ECommons.Logging;
 
 namespace VIWI.Core
 {
@@ -21,14 +17,14 @@ namespace VIWI.Core
 
             if (initialized)
             {
-                PluginLog.Warning("ModuleManager.Initialize called more than once; ignoring.");
+                Log.Warn("ModuleManager", "Initialize called more than once; ignoring.");
                 return;
             }
 
             initialized = true;
             Config = config;
 
-            PluginLog.Information("Loading VIWI modules...");
+            Log.Info("ModuleManager", "Loading VIWI modules...");
 
             try
             {
@@ -43,10 +39,10 @@ namespace VIWI.Core
             }
             catch (Exception ex)
             {
-                PluginLog.Error($"Unexpected error during module scan: {ex}");
+                Log.Error("ModuleManager", ex, $"Unexpected error during module scan: {ex}");
             }
 
-            PluginLog.Information($"Loaded {modules.Count} module(s).");
+            Log.Info("ModuleManager", $"Loaded {modules.Count} module(s).");
         }
 
         public static void Dispose()
@@ -60,11 +56,11 @@ namespace VIWI.Core
                 try
                 {
                     module.Dispose();
-                    PluginLog.Information($"Unloaded module: {module.Name}");
+                    Log.Info("ModuleManager", $"Unloaded module: {module.Name}");
                 }
                 catch (Exception ex)
                 {
-                    PluginLog.Error($"Error unloading module {module.Name}: {ex}");
+                    Log.Error("ModuleManager", ex, $"Error unloading module {module.Name}: {ex}");
                 }
             }
 
@@ -107,11 +103,11 @@ namespace VIWI.Core
                     modules.Add(module);
                     module.Initialize(config);
 
-                    PluginLog.Information($"Loaded module: {module.Name} v{module.Version}");
+                    Log.Info("ModuleManager", $"Loaded module: {module.Name}");
                 }
                 catch (Exception ex)
                 {
-                    PluginLog.Error($"Error loading module {type.FullName}: {ex}");
+                    Log.Error("ModuleManager", ex, $"Error loading module {type.FullName}: {ex}");
 
                     if (module != null)
                     {

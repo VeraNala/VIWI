@@ -1,12 +1,6 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Components;
-using Dalamud.Plugin.Services;
-using ECommons.Automation;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System;
-using VIWI.Core;
-using VIWI.Helpers;
 using VIWI.Modules.Workshoppa.External;
 using VIWI.Modules.Workshoppa.Windows.Shop;
 
@@ -242,10 +236,10 @@ internal sealed unsafe class WorkshoppaGrindstoneShopWindow : WorkshoppaShopWind
         var lvling = WorkshoppaModule.Instance?.AnyLevelingTargetsEnabled() ?? false;
         if (lvling)
         {
-            var dm = VIWIContext.DataManager;
-            var ps = VIWIContext.PlayerState;
+            var dm = GlobalServices.DataManager;
+            var ps = GlobalServices.PlayerState;
 
-            var localPlayer = VIWIContext.ObjectTable.LocalPlayer;
+            var localPlayer = GlobalServices.ObjectTable.LocalPlayer;
             bool hasPreferredWorldBonus = localPlayer != null
                 && WorkshoppaHelpers.HasStatus(localPlayer, WorkshoppaHelpers.PreferredWorldBonusStatusId);
 

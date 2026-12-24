@@ -1,14 +1,6 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Components;
-using Dalamud.Interface.Utility;
 using ECommons.ImGuiMethods;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using VIWI.Core;
-using VIWI.Helpers;
 using VIWI.Modules.KitchenSink;
 
 namespace VIWI.UI.Pages
@@ -17,7 +9,6 @@ namespace VIWI.UI.Pages
     {
         public string DisplayName => "KitchenSink";
         public string Category => "Modules";
-        public string Version => KitchenSinkModule.ModuleVersion;
         public bool SupportsEnableToggle => true;
         public bool IsEnabled => KitchenSinkModule.Enabled;
         public void SetEnabled(bool value) => KitchenSinkModule.Instance?.SetEnabled(value);
@@ -48,7 +39,7 @@ namespace VIWI.UI.Pages
 
             ImGuiHelpers.ScaledDummy(4f);
 
-            ImGui.TextUnformatted($"KitchenSink - V{Version}");
+            ImGui.TextUnformatted($"KitchenSink");
             ImGui.SameLine();
             ImGui.TextColored(GradientColor.Get(ImGuiHelper.RainbowColorStart, ImGuiHelper.RainbowColorEnd, 500), "Yes, Everything Is Included!");
 
@@ -91,7 +82,7 @@ namespace VIWI.UI.Pages
 
         private void DrawQuickStatus(KitchenSinkModule module)
         {
-            var loggedIn = VIWIContext.ClientState?.IsLoggedIn ?? false;
+            var loggedIn = GlobalServices.ClientState?.IsLoggedIn ?? false;
 
             ImGui.TextUnformatted("Status:");
             ImGui.SameLine();

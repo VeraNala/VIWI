@@ -1,6 +1,3 @@
-using ECommons.Logging;
-using System;
-
 namespace VIWI.Core
 {
     public abstract class VIWIModuleBase<TModuleConfig> : IVIWIModule
@@ -10,7 +7,6 @@ namespace VIWI.Core
         protected TModuleConfig ModuleConfig { get; private set; } = null!;
 
         public abstract string Name { get; }
-        public abstract string Version { get; }
 
         protected abstract TModuleConfig CreateConfig();
         protected abstract TModuleConfig GetConfigBranch(VIWIConfig core);
@@ -26,15 +22,15 @@ namespace VIWI.Core
             var branch = GetConfigBranch(config);
             if (branch == null)
             {
-                PluginLog.Information($"[{Name}] No config branch detected, creating new config.");
+                Log.Info($"{Name}", "No config branch detected, creating new config.");
                 branch = CreateConfig();
                 SetConfigBranch(config, branch);
             }
 
             ModuleConfig = branch;
 
-            PluginLog.Information($"[{Name}] Module initialized.");
-            PluginLog.Information($"[{Name}] Module Config Loaded. Enabled={GetEnabled(ModuleConfig)}");
+            Log.Info($"{Name}", "Module initialized.");
+            Log.Info($"{Name}", $"Module Config Loaded. Enabled={GetEnabled(ModuleConfig)}");
 
             /*if (GetEnabled(ModuleConfig))
                 Enable();*/
@@ -63,7 +59,6 @@ namespace VIWI.Core
     public interface IVIWIModule : IDisposable
     {
         string Name { get; }
-        string Version { get; }
         void Initialize(VIWIConfig config);
         void SetEnabled(bool enable);
         void Enable();

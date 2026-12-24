@@ -1,8 +1,7 @@
-using Dalamud.Interface.Windowing;
-using VIWI.Core;
-using VIWI.IPC;
+using ECommons.EzHookManager;
 using VIWI.Modules.KitchenSink.Commands;
-using static VIWI.Core.VIWIContext;
+using static VIWI.Core.GlobalServices;
+using CSPlayerState = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState;
 using KitchenWeatherForecast = VIWI.Modules.KitchenSink.Commands.WeatherForecast;
 
 namespace VIWI.Modules.KitchenSink
@@ -10,9 +9,7 @@ namespace VIWI.Modules.KitchenSink
     public sealed unsafe class KitchenSinkModule : VIWIModuleBase<KitchenSinkConfig>
     {
         public const string ModuleName = "KitchenSink";
-        public const string ModuleVersion = "1.1.0";
         public override string Name => ModuleName;
-        public override string Version => ModuleVersion;
         public KitchenSinkConfig _configuration => ModuleConfig;
         private VIWIConfig Core => CoreConfig;
         internal static KitchenSinkModule? Instance { get; private set; }
@@ -36,6 +33,21 @@ namespace VIWI.Modules.KitchenSink
         private Leves? _leves;
         public AutoRetainerIPC? GetAutoRetainer() => _autoRetainer;
 
+        private EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>? _gcRankHook;
+        private static unsafe byte GrandCompanyRankDetour(CSPlayerState* thisPtr) => 17;
+        /*internal static ref byte ActiveRender => ref Unsafe.AddByteOffset(
+                                                                     ref Unsafe.AsRef<byte>(FFXIVClientStructs.FFXIV.Client.Graphics.Render.Manager.Instance()),
+                                                                     0x38358
+                                                                    );
+
+        ref var activeRender = ref ActiveRender;
+        var current = activeRender != 0;
+
+        if (ImGui.Checkbox("Disable Render", ref current))
+            activeRender = current
+                                   ? (byte)1
+                                   : (byte)0;*/
+
         // ----------------------------
         // Module Base
         // ----------------------------
@@ -50,6 +62,12 @@ namespace VIWI.Modules.KitchenSink
         }
         public override void Enable()
         {
+            _gcRankHook ??= new EzHook<CSPlayerState.Delegates.GetGrandCompanyRank>(
+                (nint)CSPlayerState.MemberFunctionPointers.GetGrandCompanyRank,
+                GrandCompanyRankDetour,
+                false);
+
+            _gcRankHook.Enable();
             _autoRetainer ??= new AutoRetainerIPC();
 
             _characterSwitch ??= new CharacterSwitch(
@@ -61,7 +79,7 @@ namespace VIWI.Modules.KitchenSink
                 NotificationManager,
                 DtrBar,
                 Condition,
-                VIWIContext.PlayerState,
+                GlobalServices.PlayerState,
                 PluginLog,
                 Framework);
 
@@ -75,7 +93,7 @@ namespace VIWI.Modules.KitchenSink
                 PluginInterface,
                 DataManager,
                 ClientState,
-                VIWIContext.PlayerState,
+                GlobalServices.PlayerState,
                 ChatGui,
                 CommandManager,
                 AddonLifecycle,
@@ -102,7 +120,7 @@ namespace VIWI.Modules.KitchenSink
             _leves ??= new Leves(
                 Framework,
                 ClientState,
-                VIWIContext.PlayerState,
+                GlobalServices.PlayerState,
                 ChatGui,
                 _configuration);
             if (_configuration.WeaponIconsEnabled)
@@ -117,10 +135,12 @@ namespace VIWI.Modules.KitchenSink
             if (_weatherForecast != null)
                 _windowSystem.AddWindow(_weatherForecast);
 
-            PluginLog.Information("[KitchenSink] Enabled.");
+            Log.Info(Name, "Enabled.");
         }
         public override void Disable()
         {
+            _gcRankHook?.Disable();
+            _gcRankHook = null;
 
             PluginInterface.UiBuilder.Draw -= _windowSystem.Draw;
 
@@ -143,14 +163,14 @@ namespace VIWI.Modules.KitchenSink
             _dropboxQueue?.Dispose();
             _characterSwitch?.Dispose();
 
-            PluginLog.Information("[KitchenSink] Disabled.");
+            Log.Info(Name, "Disabled.");
         }
         public override void Dispose()
         {
             Disable();
             if (Instance == this)
                 Instance = null;
-            PluginLog.Information("[KitchenSink] Disposed.");
+            Log.Info(Name, "Disposed");
         }
     }
 }

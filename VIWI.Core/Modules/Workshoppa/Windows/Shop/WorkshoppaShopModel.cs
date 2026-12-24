@@ -1,5 +1,3 @@
-using System;
-
 namespace VIWI.Modules.Workshoppa.Windows.Shop;
 
 internal readonly record struct ShopItemForSale

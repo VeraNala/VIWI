@@ -5,7 +5,6 @@ namespace VIWI.UI.Pages
     public interface IDashboardPage
     {
         string DisplayName { get; }
-        string Version { get; }
         string Category { get; }
         void Draw();
         bool SupportsEnableToggle { get; }

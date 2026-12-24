@@ -1,6 +1,4 @@
 using Dalamud.Plugin.Ipc;
-using ECommons.DalamudServices;
-using System;
 using VIWI.Modules.Workshoppa;
 
 namespace VIWI.IPC;

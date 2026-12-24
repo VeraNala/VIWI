@@ -1,5 +1,3 @@
-using System;
-using Dalamud.Plugin.Services;
 using Lumina.Excel.Sheets;
 
 public static class ExpCalc

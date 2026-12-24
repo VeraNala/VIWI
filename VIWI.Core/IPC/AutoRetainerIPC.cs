@@ -1,9 +1,5 @@
 using Dalamud.Plugin.Ipc;
-using ECommons.DalamudServices;
 using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 
 namespace VIWI.IPC;

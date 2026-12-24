@@ -1,20 +1,11 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
-using Dalamud.Interface.Windowing;
-using Dalamud.Plugin.Services;
-using ECommons.Configuration;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
-using VIWI.Core;
 using VIWI.Modules.Workshoppa.GameData;
 using VIWI.UI.Pages;
 using static VIWI.Modules.Workshoppa.WorkshoppaConfig;
@@ -229,7 +220,7 @@ internal sealed class WorkshoppaWindow : Window
 
             if (ImGuiComponents.IconButtonWithText(FontAwesomeIcon.Cog, "QuickConfig"))
             {
-                VIWIContext.DashboardWindow.OpenToPage<WorkshoppaPage>();
+                GlobalServices.DashboardWindow.OpenToPage<WorkshoppaPage>();
             }
             ShowErrorConditions();
 
@@ -622,7 +613,7 @@ internal sealed class WorkshoppaWindow : Window
 
     private void ShowErrorConditions()
     {
-        if (!_module.WorkshopTerritories.Contains((ushort)VIWIContext.ClientState.TerritoryType))
+        if (!_module.WorkshopTerritories.Contains((ushort)GlobalServices.ClientState.TerritoryType))
             ImGui.TextColored(ImGuiColors.DalamudRed, "You are not in the Company Workshop.");
         else if (!NearFabricationStation)
             ImGui.TextColored(ImGuiColors.DalamudRed, "You are not near a Fabrication Station.");

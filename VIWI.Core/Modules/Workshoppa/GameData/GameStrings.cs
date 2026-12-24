@@ -1,11 +1,9 @@
-using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
-using VIWI.Helpers;
 
 namespace VIWI.Modules.Workshoppa.GameData;
 

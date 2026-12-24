@@ -4,19 +4,13 @@ using Dalamud.Memory;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
-using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Numerics;
-using VIWI.Helpers;
 using VIWI.Modules.Workshoppa.GameData;
-using static VIWI.Core.VIWIContext;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Modules.Workshoppa;
 
@@ -119,7 +113,7 @@ internal sealed partial class WorkshoppaModule
         if (string.IsNullOrEmpty(text))
             return false;
 
-        PluginLog.Verbose($"SelectSelectString({marker}): choice {choice}/{entries} '{text}'");
+        Log.Verbose(Name, $"SelectSelectString({marker}): choice {choice}/{entries} '{text}'");
 
         if (!predicate(text))
             return false;
@@ -138,13 +132,13 @@ internal sealed partial class WorkshoppaModule
                 .Replace("\r", "", StringComparison.Ordinal);
             if (predicate(text))
             {
-                PluginLog.Information($"Selecting choice {choice} for '{text}'");
+                Log.Info(Name, $"Selecting choice {choice} for '{text}'");
                 addonSelectYesno->AtkUnitBase.FireCallbackInt(choice);
                 return true;
             }
             else
             {
-                PluginLog.Verbose($"Text {text} does not match");
+                Log.Verbose(Name, $"Text {text} does not match");
             }
         }
 
@@ -189,9 +183,9 @@ internal sealed partial class WorkshoppaModule
                 };
             }
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            PluginLog.Warning(e, "Could not parse CompanyCraftMaterial info");
+            Log.Error(Name, ex, "Could not parse CompanyCraftMaterial info");
         }
 
         return null;

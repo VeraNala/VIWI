@@ -1,6 +1,3 @@
-using System.Linq;
-using VIWI.Core;
-
 namespace VIWI.Helpers
 {
     internal interface IPCHelper
@@ -9,7 +6,7 @@ namespace VIWI.Helpers
         {
             try
             {
-                return VIWIContext.PluginInterface?.InstalledPlugins
+                return GlobalServices.PluginInterface?.InstalledPlugins
                     ?.Any(p => p.InternalName == internalName && p.IsLoaded) ?? false;
             }
             catch

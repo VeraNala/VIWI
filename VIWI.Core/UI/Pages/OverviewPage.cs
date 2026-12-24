@@ -1,11 +1,6 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Lumina.Excel.Sheets;
-using System;
-using System.Linq;
-using System.Numerics;
-using VIWI.Core;
 
 namespace VIWI.UI.Pages
 {
@@ -13,7 +8,7 @@ namespace VIWI.UI.Pages
     {
         public string DisplayName => "Overview";
         public string Category => "Core";
-        public string Version => $"{VIWIContext.PluginInterface.Manifest.AssemblyVersion}";
+        public string Version => $"{GlobalServices.PluginInterface.Manifest.AssemblyVersion}";
 
         public bool SupportsEnableToggle => false;
         public bool IsEnabled => true;
@@ -27,7 +22,7 @@ namespace VIWI.UI.Pages
             // Header
             // ---------------------------
             ImGui.TextUnformatted("VIWI – Vera's Integrated World Improvements");
-            ImGui.TextUnformatted($"VIWI Version: {VIWIContext.PluginInterface.Manifest.AssemblyVersion}");
+            ImGui.TextUnformatted($"VIWI Version: {GlobalServices.PluginInterface.Manifest.AssemblyVersion}");
             ImGuiHelpers.ScaledDummy(4f);
             ImGui.Separator();
             ImGuiHelpers.ScaledDummy(8f);
@@ -38,15 +33,15 @@ namespace VIWI.UI.Pages
             ImGui.TextUnformatted("Character Details:");
             ImGuiHelpers.ScaledDummy(4f);
  
-            if (VIWIContext.ObjectTable.LocalPlayer != null)
+            if (GlobalServices.ObjectTable.LocalPlayer != null)
             {
-                var localPlayer = VIWIContext.ObjectTable.LocalPlayer;
-                var playerState = VIWIContext.PlayerState;
+                var localPlayer = GlobalServices.ObjectTable.LocalPlayer;
+                var playerState = GlobalServices.PlayerState;
                 var targetLevel = 60;
 
                 var job = localPlayer.ClassJob.Value;
 
-                var expRemaining = ExpCalc.GetExpRemainingToLevel(VIWIContext.DataManager, playerState, job, targetLevel);
+                var expRemaining = ExpCalc.GetExpRemainingToLevel(GlobalServices.DataManager, playerState, job, targetLevel);
 
                 ImGui.BulletText($"Name: {localPlayer.Name} @ {localPlayer.HomeWorld.Value.Name}");
                 ImGui.BulletText($"Current World: {localPlayer.CurrentWorld.Value.Name}");
@@ -54,8 +49,8 @@ namespace VIWI.UI.Pages
                 ImGui.BulletText($"Exp in level: {playerState.GetClassJobExperience(job):N0}");
                 //ImGui.TextUnformatted($"EXP needed to reach {targetLevel}: {expRemaining:N0}");
 
-                var territoryId = VIWIContext.ClientState.TerritoryType;
-                if (VIWIContext.DataManager.GetExcelSheet<TerritoryType>()
+                var territoryId = GlobalServices.ClientState.TerritoryType;
+                if (GlobalServices.DataManager.GetExcelSheet<TerritoryType>()
                     .TryGetRow(territoryId, out var territoryRow))
                 {
                     ImGui.BulletText($"Location: ({territoryId}) \"{territoryRow.PlaceName.Value.Name}\"");
@@ -121,7 +116,7 @@ namespace VIWI.UI.Pages
                 ImGui.BulletText("FPS: Unknown");
             }
 
-            ImGui.BulletText($"Logged in: {VIWIContext.ClientState.IsLoggedIn}");
+            ImGui.BulletText($"Logged in: {GlobalServices.ClientState.IsLoggedIn}");
 
             ImGuiHelpers.ScaledDummy(10f);
 
@@ -147,7 +142,7 @@ namespace VIWI.UI.Pages
                         ? (page.IsEnabled ? "Enabled" : "Disabled")
                         : "N/A";
 
-                    ImGui.BulletText($"{page.DisplayName} (V{page.Version}) - {status}");
+                    ImGui.BulletText($"{page.DisplayName} - {status}");
                 }
             }
         }

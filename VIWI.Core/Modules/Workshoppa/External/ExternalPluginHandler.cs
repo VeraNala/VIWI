@@ -1,7 +1,3 @@
-using System.Collections.Generic;
-using Dalamud.Plugin;
-using Dalamud.Plugin.Services;
-
 namespace VIWI.Modules.Workshoppa.External;
 
 internal sealed class ExternalPluginHandler

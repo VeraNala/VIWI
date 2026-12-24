@@ -1,16 +1,11 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
-using System;
 using System.IO;
-using System.Linq;
-using System.Numerics;
-using VIWI.Core;
 using VIWI.UI.Pages;
+using VIWI.UI.Pages.LoginTools;
 
 namespace VIWI.UI.Windows
 {
@@ -33,14 +28,15 @@ namespace VIWI.UI.Windows
                 MinimumSize = new Vector2(600, 600),
                 MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
             };
-            var imgPath = Path.Combine(VIWIContext.PluginInterface.AssemblyLocation.DirectoryName!, "VIWI.png");
-            _sidebarImage = VIWIContext.TextureProvider.GetFromFileAbsolute(imgPath);
+            var imgPath = Path.Combine(GlobalServices.PluginInterface.AssemblyLocation.DirectoryName!, "VIWI.png");
+            _sidebarImage = GlobalServices.TextureProvider.GetFromFileAbsolute(imgPath);
 
             DashboardRegistry.Register(new OverviewDashboardPage());
-            //DashboardRegistry.Register(new AoEasyPage());
-            DashboardRegistry.Register(new AutoLoginPage());
+            DashboardRegistry.Register(new LoginOnLaunchPage());
+            DashboardRegistry.Register(new QuickLaunchPage());
+            DashboardRegistry.Register(new ReconnectPage());
+            DashboardRegistry.Register(new AuthRecoveryPage());
             DashboardRegistry.Register(new KitchenSinkPage());
-            DashboardRegistry.Register(new SideCheckPage());
             //DashboardRegistry.Register(new ViwiwiPage());
             DashboardRegistry.Register(new WorkshoppaPage());
 
@@ -51,7 +47,7 @@ namespace VIWI.UI.Windows
         {
             ApplyPendingPageSwitch();
 
-            var sidebarWidth = 180f * ImGuiHelpers.GlobalScale;
+            var sidebarWidth = 210f * ImGuiHelpers.GlobalScale;
 
             using (ImRaii.Child("##viwi_sidebar", new Vector2(sidebarWidth, 0), true))
             {
@@ -147,13 +143,14 @@ namespace VIWI.UI.Windows
 
             float totalWidth = ImGui.GetContentRegionAvail().X;
             bool hasToggle = page.SupportsEnableToggle;
-            float toggleWidth = hasToggle ? 60f * ImGuiHelpers.GlobalScale : 0f;
+            float toggleWidth = hasToggle ? 50f * ImGuiHelpers.GlobalScale : 0f;
             float spacing = hasToggle ? 4f * ImGuiHelpers.GlobalScale : 0f;
             float epsilon = 2f * ImGuiHelpers.GlobalScale;
             float mainButtonWidth = hasToggle ? MathF.Max(10f * ImGuiHelpers.GlobalScale, totalWidth - toggleWidth - spacing - epsilon) : totalWidth;
 
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 14f * ImGuiHelpers.GlobalScale);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(14f, 7f) * ImGuiHelpers.GlobalScale);
+            ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new Vector2(0.5f, 0.5f));
             using (ImRaii.PushColor(ImGuiCol.Button, isActive ? 0xFFF5652Du : 0xFFAC5F41u))
             using (ImRaii.PushColor(ImGuiCol.ButtonHovered, isActive ? 0xFFFFA26Du : 0xFFD0896Du))
             using (ImRaii.PushColor(ImGuiCol.ButtonActive, isActive ? 0xFFFFA26Du : 0xFFD0896Du))
@@ -163,7 +160,7 @@ namespace VIWI.UI.Windows
                 activePage = page;
                 }
             }
-            ImGui.PopStyleVar(2);
+            ImGui.PopStyleVar(3);
 
             if (hasToggle)
             {
@@ -182,6 +179,7 @@ namespace VIWI.UI.Windows
 
                 ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 14f * ImGuiHelpers.GlobalScale);
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(14f, 7f) * ImGuiHelpers.GlobalScale);
+                ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new Vector2(0.5f, 0.5f));
                 using (ImRaii.PushColor(ImGuiCol.Button, colBase))
                 using (ImRaii.PushColor(ImGuiCol.ButtonHovered, colHovered))
                 using (ImRaii.PushColor(ImGuiCol.ButtonActive, colActive))
@@ -191,7 +189,7 @@ namespace VIWI.UI.Windows
                     page.SetEnabled(!enabled);
                 }
                 
-                ImGui.PopStyleVar(2);
+                ImGui.PopStyleVar(3);
             }
 
             ImGui.PopID();
@@ -203,6 +201,7 @@ namespace VIWI.UI.Windows
 
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 14f * ImGuiHelpers.GlobalScale);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(14f, 7f) * ImGuiHelpers.GlobalScale);
+            ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new Vector2(0.5f, 0.5f));
 
             using (ImRaii.PushColor(ImGuiCol.Button, 0xFFE8AFC9u))
             using (ImRaii.PushColor(ImGuiCol.ButtonHovered, 0xFFDD94B8u))
@@ -211,7 +210,7 @@ namespace VIWI.UI.Windows
                 if (ImGui.Button("♥ Donate ♥", new Vector2(totalWidth, 0)))
                     Util.OpenLink(DonationUrl);
             }
-            ImGui.PopStyleVar(2);
+            ImGui.PopStyleVar(3);
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Support Vera and the development of VIWI ♥\nOpens Kofi in your browser.");
         }

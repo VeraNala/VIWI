@@ -1,11 +1,6 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Windowing;
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System;
-using System.Numerics;
 using VIWI.Modules.Workshoppa.External;
-using VIWI.Helpers;
 
 namespace VIWI.Modules.Workshoppa.Windows.Shop;
 

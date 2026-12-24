@@ -1,7 +1,5 @@
-using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
 using Dalamud.Plugin.Ipc.Exceptions;
-using Dalamud.Plugin.Services;
 
 namespace VIWI.Modules.Workshoppa.External;
 

@@ -1,12 +1,8 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Components;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ImGuiMethods;
 using Lumina.Excel.Sheets;
-using System.Numerics;
-using VIWI.Core;
-using VIWI.Helpers;
 using VIWI.Modules.Workshoppa;
 
 namespace VIWI.UI.Pages
@@ -15,7 +11,6 @@ namespace VIWI.UI.Pages
     {
         public string DisplayName => "Workshoppa";
         public string Category => "Modules";
-        public string Version => WorkshoppaModule.ModuleVersion;
         public bool SupportsEnableToggle => true;
         public bool IsEnabled
         {
@@ -38,7 +33,7 @@ namespace VIWI.UI.Pages
             }
             ImGuiHelpers.ScaledDummy(4f);
 
-            ImGui.TextUnformatted($"Workshoppa - V{Version}");
+            ImGui.TextUnformatted($"Workshoppa");
             ImGui.SameLine();
             ImGui.TextColored(GradientColor.Get(ImGuiHelper.RainbowColorStart, ImGuiHelper.RainbowColorEnd, 500), "Workshop Project Automation");
             ImGui.TextUnformatted("Enabled:");
@@ -101,10 +96,10 @@ namespace VIWI.UI.Pages
             ImGui.SameLine();
             ImGuiComponents.HelpMarker("Set your Target level and ensure you have enough materials to reach it!!");
 
-            var dm = VIWIContext.DataManager;
-            var ps = VIWIContext.PlayerState;
+            var dm = GlobalServices.DataManager;
+            var ps = GlobalServices.PlayerState;
 
-            var localPlayer = VIWIContext.ObjectTable.LocalPlayer;
+            var localPlayer = GlobalServices.ObjectTable.LocalPlayer;
             bool hasPreferredWorldBonus = localPlayer != null && WorkshoppaHelpers.HasStatus(localPlayer, WorkshoppaHelpers.PreferredWorldBonusStatusId);
 
             var crp = WorkshoppaHelpers.GetJobByAbbrev(dm, "CRP");

@@ -1,19 +1,10 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Game.Addon.Lifecycle;
-using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Command;
-using Dalamud.Plugin.Services;
-using ECommons.DalamudServices;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
-using VIWI.Core;
-using VIWI.IPC;
 using VIWI.Modules.Workshoppa.External;
 using VIWI.Modules.Workshoppa.GameData;
 using VIWI.Modules.Workshoppa.Windows;
-using static VIWI.Core.VIWIContext;
+using static VIWI.Core.GlobalServices;
 using static VIWI.Modules.Workshoppa.WorkshoppaConfig;
 
 namespace VIWI.Modules.Workshoppa;
@@ -22,9 +13,7 @@ namespace VIWI.Modules.Workshoppa;
 internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig>
 {
     public const string ModuleName = "Workshoppa";
-    public const string ModuleVersion = "1.1.2";
     public override string Name => ModuleName;
-    public override string Version => ModuleVersion;
     public WorkshoppaConfig _configuration => ModuleConfig;
     private VIWIConfig Core => CoreConfig;
     internal static WorkshoppaModule? Instance { get; private set; }
@@ -169,14 +158,14 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
             if (_repairKitWindow != null) _repairKitWindow.Dispose();
             if (_grindstoneShopWindow != null) _grindstoneShopWindow.Dispose();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            PluginLog.Error("[Workshoppa] Dispose failed.");
+            Log.Error(Name, ex, "Dispose failed.");
         }
         finally
         {
             if (Instance == this) Instance = null;
-            PluginLog.Information("[Workshoppa] Disposed.");
+            Log.Info(Name, "Disposed.");
         }
     }
 
@@ -196,7 +185,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
         {
             if (_currentStageInternal != value)
             {
-                PluginLog.Debug($"Changing stage from {_currentStageInternal} to {value}");
+                Log.Debug(Name, $"Changing stage from {_currentStageInternal} to {value}");
                 _currentStageInternal = value;
             }
 
@@ -376,7 +365,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                             break;
                         if (HasItemInSingleSlot(_mergeItemId, _mergeRequired))
                         {
-                            PluginLog.Information($"[Workshoppa] Merge satisfied for {_mergeRequired}x {_mergeItemName}, resuming.");
+                            Log.Info(Name, $"Merge satisfied for {_mergeRequired}x {_mergeItemName}, resuming.");
                             ClearMergeState();
                             CurrentStage = Stage.TargetFabricationStation;
                             MarkProgress();
@@ -385,7 +374,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
 
                         if (!_mergeRunner.TryStartMergeForItem(_mergeItemId))
                         {
-                            PluginLog.Warning($"[Workshoppa] Merge pass could not start for {_mergeItemName} (plan empty or blocked).");
+                            Log.Warn(Name, $"Merge pass could not start for {_mergeItemName} (plan empty or blocked).");
                             _mergeAttempts++;
                             if (_mergeAttempts >= MaxMergeAttempts)
                             {
@@ -397,7 +386,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                             }
                             break;
                         }
-                        PluginLog.Information($"[Workshoppa] Merge pass {_mergeAttempts}/{MaxMergeAttempts} started for {_mergeItemName}...");
+                        Log.Info(Name, $"Merge pass {_mergeAttempts}/{MaxMergeAttempts} started for {_mergeItemName}...");
                         CurrentStage = Stage.TargetFabricationStation;
                         _continueAt = DateTime.Now.AddSeconds(5);
                         break;
@@ -433,7 +422,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                     break;
 
                 default:
-                    PluginLog.Warning($"Unknown stage {CurrentStage}");
+                    Log.Warn(Name, $"Unknown stage {CurrentStage}");
                     break;
             }
         }

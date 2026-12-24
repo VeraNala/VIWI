@@ -1,26 +1,21 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Components;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ImGuiMethods;
 using ECommons.Logging;
-using System;
 using System.IO;
-using System.Numerics;
-using VIWI.Core;
-using VIWI.Helpers;
 using VIWI.Modules.AutoLogin;
+using VIWI.Services.Login;
 
-namespace VIWI.UI.Pages
+namespace VIWI.UI.Pages.LoginTools
 {
-    public sealed class AutoLoginPage : IDashboardPage
+    public sealed class ReconnectPage : IDashboardPage
     {
-        public string DisplayName => "AutoLogin";
-        public string Category => "Modules";
-        public string Version => AutoLoginModule.ModuleVersion;
+        public string DisplayName => "Reconnect";
+        public string Category => "Login Tools";
         public bool SupportsEnableToggle => true;
-        public bool IsEnabled => AutoLoginModule.Enabled;
-        public void SetEnabled(bool value) => AutoLoginModule.Instance?.SetEnabled(value);
+        public bool IsEnabled => ReconnectModule.Enabled;
+        public void SetEnabled(bool value) => ReconnectModule.Instance?.SetEnabled(value);
 
         public bool debugEnabled = false;
         private string _newLoginCmd = string.Empty;
@@ -30,26 +25,26 @@ namespace VIWI.UI.Pages
 
         public void Draw()
         {
-            var module = AutoLoginModule.Instance;
+            var module = ReconnectModule.Instance;
             var config = module?._configuration;
             if (config == null)
             {
-                ImGui.TextDisabled("AutoLogin is not initialized yet.");
+                ImGui.TextDisabled("Reconnect is not initialized yet.");
                 return;
             }
 
             var snap = config.Current;
 
             ImGuiHelpers.ScaledDummy(4f);
-            ImGui.TextUnformatted($"AutoLogin - V{Version}");
+            ImGui.TextUnformatted($"Reconnect");
             ImGui.SameLine();
             ImGui.TextColored(GradientColor.Get(ImGuiHelper.RainbowColorStart, ImGuiHelper.RainbowColorEnd, 500), "DDoS Begone!");
 
             ImGui.TextUnformatted("Enabled:");
             ImGui.SameLine();
             ImGui.TextColored(
-                config.Enabled ? new Vector4(0.3f, 1f, 0.3f, 1f) : new Vector4(1f, 0.3f, 0.3f, 1f),
-                config.Enabled ? "Yes" : "No - Click the OFF button to Enable AutoLogin!!"
+                config.ReconnectEnabled ? new Vector4(0.3f, 1f, 0.3f, 1f) : new Vector4(1f, 0.3f, 0.3f, 1f),
+                config.ReconnectEnabled ? "Yes" : "No - Click the OFF button to Enable Reconnect!!"
             );
 
             ImGuiHelpers.ScaledDummy(4f);
@@ -59,9 +54,9 @@ namespace VIWI.UI.Pages
             ImGui.TextUnformatted("Description:");
             ImGuiHelpers.ScaledDummy(4f);
             ImGui.TextWrapped(
-                "AutoLogin is an Anti-DDoS module that will store the details of your last-known active character " +
+                "Reconnect is an Anti-DDoS module that will store the details of your last-known active character " +
                 "and attempt to automatically reconnect to them in the event of a sudden disconnect.\n" +
-                "In addition, AutoLogin prevents your client from killing itself on any lobby/disconnection errors."
+                "In addition, Reconnect prevents your client from killing itself on any lobby/disconnection errors."
             );
 
             ImGuiHelpers.ScaledDummy(8f);
@@ -76,10 +71,10 @@ namespace VIWI.UI.Pages
                 if (config.ServiceAccountIndex > 0)
                 ImGui.TextUnformatted($"Service Account Index: {config.ServiceAccountIndex}");
                 ImGui.TextUnformatted($"Current Saved Character: {snap.CharacterName} @ {snap.HomeWorldName}");
-                ImGui.TextUnformatted($"Home Data Center: {snap.DataCenterName} ({snap.DataCenterID})");
+                ImGui.TextUnformatted($"Home Data Center: {snap.HomeDataCenterName} ({snap.HomeDataCenterID})");
 
                 if (snap.Visiting)
-                    ImGui.TextUnformatted($"Currently Visiting: {snap.CurrentWorldName}, on {snap.vDataCenterName} ({snap.vDataCenterID})");
+                    ImGui.TextUnformatted($"Currently Visiting: {snap.CurrentWorldName}, on {snap.CurrentDataCenterName} ({snap.CurrentDataCenterID})");
 
                 if (config.CurrentRegion != LoginRegion.Unknown)
                     ImGui.TextUnformatted($"Detected Region: {config.CurrentRegion}");
@@ -88,7 +83,7 @@ namespace VIWI.UI.Pages
             {
                 ImGui.TextDisabled(
                     "No Character Detected" +
-                    "\nAutoLogin updates character data on Logins, as well as World/Area changes" +
+                    "\nReconnect updates character data on Logins, as well as World/Area changes" +
                     "\nIf you're logged in and seeing this message, move around!"
                 );
             }
@@ -114,10 +109,10 @@ namespace VIWI.UI.Pages
                 config.QuickLaunchEnabled = ql;
                 module?.SaveConfig();
             }
-            bool lol = config.LoginOnLaunch;
+            bool lol = config.LoginOnLaunchEnabled;
             if (ImGui.Checkbox("Login On Game Launch", ref lol))
             {
-                config.LoginOnLaunch = lol;
+                config.LoginOnLaunchEnabled = lol;
                 module?.SaveConfig();
             }
             ImGui.SameLine();
@@ -136,10 +131,10 @@ namespace VIWI.UI.Pages
             ImGui.Separator();
             ImGuiHelpers.ScaledDummy(4f);
 
-            bool skipAuth = config.SkipAuthError;
+            bool skipAuth = config.AuthErrorEnabled;
             if (ImGui.Checkbox("Restart on Auth Error", ref skipAuth))
             {
-                config.SkipAuthError = skipAuth;
+                config.AuthErrorEnabled = skipAuth;
                 module?.SaveConfig();
             }
             ImGui.SameLine();
@@ -152,7 +147,7 @@ namespace VIWI.UI.Pages
                 "\nYou are using this feature entirely at your own risk - It is literally accessing files on your PC to open clients."
             );
             ImGui.SameLine();
-            bool canRestart = config.SkipAuthError && !string.IsNullOrWhiteSpace(_launchPathBuf);
+            bool canRestart = config.AuthErrorEnabled && !string.IsNullOrWhiteSpace(_launchPathBuf);
             using (ImRaii.Disabled(!canRestart))
             {
                 if (ImGui.Button("Restart Client"))
@@ -160,17 +155,17 @@ namespace VIWI.UI.Pages
                     config.ClientLaunchPath = _launchPathBuf;
                     config.ClientLaunchArgs = _launchArgsBuf;
                     module?.SaveConfig();
-                    module?.RequestClientRestart(config.CurrentRegion);
+                    //module?.RequestClientRestart(config.CurrentRegion);
                 }
             }
             ImGui.SameLine();
             ImGuiComponents.HelpMarker("Launches a new client using your settings, and kills this one - resetting your Auth Token.");
             using (ImRaii.Disabled(!canRestart))
             {
-                bool lor = config.LoginOnRestart;
+                bool lor = config.LoginOnRestartEnabled;
                 if (ImGui.Checkbox("Login On Auth Relaunch", ref lor))
                 {
-                    config.LoginOnRestart = lor;
+                    config.LoginOnRestartEnabled = lor;
                     module?.SaveConfig();
                 }
             }
@@ -250,7 +245,7 @@ namespace VIWI.UI.Pages
                 config.ARActiveSkipLoginCommands = skipWhenAR;
                 module?.SaveConfig();
             }
-            ImGuiComponents.HelpMarker("When Enabled, if AutoRetainer is Busy or in MultiMode, AutoLogin will not run custom login commands.");
+            ImGuiComponents.HelpMarker("When Enabled, if AutoRetainer is Busy or in MultiMode, Reconnect will not run custom login commands.");
 
             ImGuiHelpers.ScaledDummy(6f);
 
@@ -370,7 +365,7 @@ namespace VIWI.UI.Pages
                 ImGui.TextColored(GradientColor.Get(ImGuiHelper.RainbowColorStart, ImGuiHelper.RainbowColorEnd, 500), "YOSHIP SAVE US!! PLEASE WE'RE BEGGING YOU!!");
             }
 
-            if (config.SkipAuthError)
+            if (config.AuthErrorEnabled)
             {
                 ImGui.TextUnformatted($"VIWI has helped you recover from: {config.AuthsRecovered} Authentication Errors");
             }
@@ -398,8 +393,7 @@ namespace VIWI.UI.Pages
 
                     if (module != null && debugEnabled == true)
                     {
-                        // Use the new region-aware restart
-                        module.RequestClientRestart(config.CurrentRegion);
+                        //module.RequestClientRestart(config.CurrentRegion);
                         PluginLog.Information("Triggered client restart (debug).");
                     }
                 }
@@ -500,7 +494,7 @@ namespace VIWI.UI.Pages
             return (path, args);
         }
 
-        private static void DrawRegionRow(AutoLoginConfig config, LoginRegion region)
+        private static void DrawRegionRow(LoginToolsConfig config, LoginRegion region)
         {
             config.LastByRegion ??= new();
 
