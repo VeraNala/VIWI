@@ -32,13 +32,13 @@ internal unsafe sealed class LoginService : IDisposable
     {
         if (_running)
         {
-            Log.Verbose(Name, "Login already running.");
+            PluginLog.Verbose(Name, "Login already running.");
             return;
         }
 
         if (!snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, "Cannot start login: snapshot is incomplete.");
+            PluginLog.Warning("Cannot start login: snapshot is incomplete.");
             return;
         }
 
@@ -46,7 +46,7 @@ internal unsafe sealed class LoginService : IDisposable
         _currentSnapshot = snapshot.Copy();
         _running = true;
 
-        Log.Info(Name, $"Starting login: {snapshot.CharacterName}@{snapshot.HomeWorldName}");
+        PluginLog.Information($"Starting login: {snapshot.CharacterName}@{snapshot.HomeWorldName}");
         LoginStarted?.Invoke(snapshot);
         EnqueueLoginLoop(snapshot, serviceAccountIndex);
     }
@@ -56,7 +56,7 @@ internal unsafe sealed class LoginService : IDisposable
         if (!_running && !_taskManager.IsBusy)
             return;
 
-        Log.Info(Name, "Stopping login.");
+        PluginLog.Information("Stopping login.");
 
         _taskManager.Abort();
 
@@ -130,12 +130,12 @@ internal unsafe sealed class LoginService : IDisposable
             if (IsLobbyErrorVisible()) return false;
             if (AddonHelpers.TryGetAddonByName<AtkUnitBase>(GameGui, "TitleDCWorldMap", out var dcMenu) && dcMenu->IsVisible)
             {
-                Log.Info(Name, "DC Selection Menu Visible");
+                PluginLog.Information("DC Selection Menu Visible");
                 return true;
             }
             if (AddonHelpers.TryGetAddonByName<AtkUnitBase>(GameGui, "_CharaSelectListMenu", out var charaMenu) && charaMenu->IsVisible)
             {
-                Log.Info(Name, "Character Selection Menu Visible");
+                PluginLog.Information("Character Selection Menu Visible");
                 return true;
             }
 
@@ -145,7 +145,7 @@ internal unsafe sealed class LoginService : IDisposable
 
                 if (menu.IsReady && EzThrottler.Throttle("LoginService.TitleMenu", 100))
                 {
-                    Log.Info(Name, "Title Screen => Starting Login Process");
+                    PluginLog.Information("Title Screen => Starting Login Process");
                     menu.DataCenter();
                     return false;
                 }
@@ -161,7 +161,7 @@ internal unsafe sealed class LoginService : IDisposable
             if (IsLobbyErrorVisible()) return false;
             if (AddonHelpers.TryGetAddonByName<AtkUnitBase>(GameGui, "_CharaSelectListMenu", out var charaMenu) && charaMenu->IsVisible)
             {
-                Log.Info(Name, "Character Selection Menu Visible");
+                PluginLog.Information("Character Selection Menu Visible");
                 return true;
             }
 
@@ -179,13 +179,13 @@ internal unsafe sealed class LoginService : IDisposable
 
                     if (visitingDc != 0 && visitingDc != dc)
                     {
-                        Log.Info(Name, $"World {currWorld} is on a different DC {visitingDc}. " +
+                        PluginLog.Information($"World {currWorld} is on a different DC {visitingDc}. " +
                             $"Overriding home DC {dc}.");
                         targetDc = visitingDc;
                     }
                     else
                     {
-                        Log.Info(Name, $"World {currWorld} is on the same DC ({visitingDc}) " +
+                        PluginLog.Information($"World {currWorld} is on the same DC ({visitingDc}) " +
                             $"as home DC ({dc}); using home DC.");
                     }
                 }
@@ -193,7 +193,7 @@ internal unsafe sealed class LoginService : IDisposable
                 var m = new AddonMaster.TitleDCWorldMap((void*)dcMenuAddon);
                 if (EzThrottler.Throttle("LoginService.SelectDC", 100))
                 {
-                    Log.Info(Name, $"Selecting Data Center index {targetDc}");
+                    PluginLog.Information($"Selecting Data Center index {targetDc}");
                     m.Select(targetDc);
                     return false;
                 }
@@ -222,7 +222,7 @@ internal unsafe sealed class LoginService : IDisposable
                 if (!_serviceAccountPromptActive)
                 {
                     _serviceAccountPromptActive = true;
-                    Log.Info(Name, $"Service account prompt detected (entries={entryCount}). Pausing LoginService.");
+                    PluginLog.Information($"Service account prompt detected (entries={entryCount}). Pausing LoginService.");
                 // TODO: Automatically choose serviceAccountIndex.
                 }
 
@@ -233,7 +233,7 @@ internal unsafe sealed class LoginService : IDisposable
             {
                 _serviceAccountPromptActive = false;
                 UnhookServiceAccountPopup();
-                Log.Verbose(Name, "Service account prompt closed.");
+                PluginLog.Verbose(Name, "Service account prompt closed.");
             }
 
             return false;
@@ -291,7 +291,7 @@ internal unsafe sealed class LoginService : IDisposable
             _serviceAccountHook = HookProvider.HookFromAddress<AddonSelectString.PopupMenuDerive.Delegates.ReceiveEvent>(receiveEventPtr, ServiceAccountReceiveEventDetour);
             _serviceAccountHook.Enable();
 
-            Log.Info(Name, "Hooked SelectString PopupMenu ReceiveEvent.");
+            PluginLog.Information("Hooked SelectString PopupMenu ReceiveEvent.");
         }
 
         private unsafe void ServiceAccountReceiveEventDetour(AddonSelectString.PopupMenuDerive* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData)
@@ -306,7 +306,7 @@ internal unsafe sealed class LoginService : IDisposable
 
                         if (idx >= 0 && idx < entryCount)
                         {
-                            Log.Info(Name, $"Service account selected: {idx}");
+                            PluginLog.Information($"Service account selected: {idx}");
 
                             ServiceAccountSelected?.Invoke(idx);
                         }
@@ -315,7 +315,7 @@ internal unsafe sealed class LoginService : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error(Name, ex, "ServiceAccountReceiveEventDetour failed.");
+                PluginLog.Error(Name, ex, "ServiceAccountReceiveEventDetour failed.");
             }
 
             _serviceAccountHook!.Original(
@@ -353,11 +353,11 @@ internal unsafe sealed class LoginService : IDisposable
             {
                 if (SelectWorldFromWorldServerMenu(targetWorld))
                 {
-                    Log.Info(Name, $"Selected target world {targetWorld}.");
+                    PluginLog.Information($"Selected target world {targetWorld}.");
                     return false;
                 }
 
-                Log.Warn(Name, $"Target world {targetWorld} was not found.");
+                PluginLog.Warning($"Target world {targetWorld} was not found.");
                 return false;
             }
 
@@ -381,7 +381,7 @@ internal unsafe sealed class LoginService : IDisposable
                     {
                         if (EzThrottler.Throttle("LoginService.SelectChara", 150))
                         {
-                            Log.Info(Name, $"Logging in to world {cCurr} as {c.Name}@{cHome}");
+                            PluginLog.Information($"Logging in to world {cCurr} as {c.Name}@{cHome}");
                             c.Login();
                         }
                         return false;
@@ -389,7 +389,7 @@ internal unsafe sealed class LoginService : IDisposable
 
                     if (SelectCharacterWorld(menu, c, targetWorld))
                     {
-                        Log.Info(Name, $"Switching {c.Name} to target world {targetWorld} before login.");
+                        PluginLog.Information($"Switching {c.Name} to target world {targetWorld} before login.");
                         return false;
                     }
 
@@ -413,12 +413,12 @@ internal unsafe sealed class LoginService : IDisposable
             {
                 if (!characterEntry.IsSelected)
                 {
-                    Log.Info(Name, $"Selecting character {characterEntry.Name} before opening world selector.");
+                    PluginLog.Information($"Selecting character {characterEntry.Name} before opening world selector.");
                     characterEntry.Select();
                     return true;
                 }
 
-                Log.Info(Name, $"Opening world selector for {characterEntry.Name}.");
+                PluginLog.Information($"Opening world selector for {characterEntry.Name}.");
                 menu.World();
                 return true;
             }
@@ -440,7 +440,7 @@ internal unsafe sealed class LoginService : IDisposable
 
                 if (EzThrottler.Throttle("LoginService.SelectWorldServer", 200))
                 {
-                    Log.Info(Name, $"Selecting target world/server: {targetWorld}");
+                    PluginLog.Information($"Selecting target world/server: {targetWorld}");
                     world.Select();
                 }
 
@@ -465,7 +465,7 @@ internal unsafe sealed class LoginService : IDisposable
             {
                 if (EzThrottler.Throttle("LoginService.ConfirmLogin", 150))
                 {
-                    Log.Debug(Name, "Confirming login...");
+                    PluginLog.Debug("Confirming login...");
                     m.Yes();
                 }
             }

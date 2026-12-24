@@ -4,6 +4,7 @@ using VIWI.Modules.KitchenSink;
 
 //using VIWI.Modules.Viwiwi;
 using VIWI.Modules.Workshoppa;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Core
 {
@@ -40,11 +41,11 @@ namespace VIWI.Core
             try
             {
                 pluginInterface.SavePluginConfig(this);
-                Log.Info("Config", "Saved CONFIG.");
+                PluginLog.Information("Saved CONFIG.");
             }
             catch (Exception ex)
             {
-                Log.Error("Config", ex, "Failed to save CONFIG.");
+                PluginLog.Error(ex, "Failed to save CONFIG.");
             }
         }
     }

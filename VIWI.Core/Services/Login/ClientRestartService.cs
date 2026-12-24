@@ -40,7 +40,7 @@ internal sealed class ClientRestartService : IDisposable
 
         RegisterCommand();
 
-        Log.Info(Name, "ClientRestartService initialized.");
+        PluginLog.Information("ClientRestartService initialized.");
     }
 
     public void Dispose()
@@ -53,7 +53,7 @@ internal sealed class ClientRestartService : IDisposable
         _taskManager.Abort();
         _taskManager.Dispose();
 
-        Log.Info(Name, "ClientRestartService disposed.");
+        PluginLog.Information("ClientRestartService disposed.");
     }
 
     public bool RequestClientRestart(LoginRegion? regionOverride = null)
@@ -87,11 +87,11 @@ internal sealed class ClientRestartService : IDisposable
                 return false;
             }
 
-            Log.Info(Name, $"Refresh launch requested. Region: {region}");
+            PluginLog.Information($"Refresh launch requested. Region: {region}");
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Failed to prepare client restart.");
+            PluginLog.Error(Name, ex, "Failed to prepare client restart.");
 
             _restartInProgress = false;
             ClearRestartFlag();
@@ -120,7 +120,7 @@ internal sealed class ClientRestartService : IDisposable
         _taskManager.EnqueueDelay(500);
         _taskManager.Enqueue(() =>
         {
-            Log.Info(Name, "Attempting graceful shutdown.");
+            PluginLog.Information("Attempting graceful shutdown.");
 
             Chat.ExecuteCommand("/shutdown");
 
@@ -130,7 +130,7 @@ internal sealed class ClientRestartService : IDisposable
         _taskManager.EnqueueDelay(1000);
         _taskManager.Enqueue(() =>
         {
-            Log.Info(Name, "Retrying graceful shutdown.");
+            PluginLog.Information("Retrying graceful shutdown.");
 
             ClearDisconnectErrors();
             Chat.ExecuteCommand("/shutdown");
@@ -141,7 +141,7 @@ internal sealed class ClientRestartService : IDisposable
         _taskManager.EnqueueDelay(1000);
         _taskManager.Enqueue(() =>
         {
-            Log.Warn(Name, "Graceful shutdown failed, using /xlkill fallback.");
+            PluginLog.Warning("Graceful shutdown failed, using /xlkill fallback.");
 
             CommandManager.ProcessCommand("/xlkill");
 
@@ -151,7 +151,7 @@ internal sealed class ClientRestartService : IDisposable
         _taskManager.EnqueueDelay(1000);
         _taskManager.Enqueue(() =>
         {
-            Log.Warn(Name, "All shutdown attempts failed. Forcing termination.");
+            PluginLog.Warning("All shutdown attempts failed. Forcing termination.");
 
             Process.GetCurrentProcess().Kill();
 
@@ -167,7 +167,7 @@ internal sealed class ClientRestartService : IDisposable
             {
                 btn->ClickAddonButton(dialogue);
 
-                Log.Info(Name, "Clearing potential shutdown blocker dialogue.");
+                PluginLog.Information("Clearing potential shutdown blocker dialogue.");
 
                 return true;
             }
@@ -184,13 +184,13 @@ internal sealed class ClientRestartService : IDisposable
 
         var region = _config.PendingRestartRegion;
 
-        Log.Info(Name, $"Detected pending client restart. Region: {region}");
+        PluginLog.Information($"Detected pending client restart. Region: {region}");
 
         ClearRestartFlag();
 
         if (!_config.LoginOnRestartEnabled)
         {
-            Log.Info(Name, "Login on restart is disabled.");
+            PluginLog.Information("Login on restart is disabled.");
             return true;
         }
 
@@ -205,13 +205,13 @@ internal sealed class ClientRestartService : IDisposable
         }
         else if (!_snapshots.TryGetLast(region, out snapshot))
         {
-            Log.Warn(Name, $"No saved snapshot for restart region: {region}");
+            PluginLog.Warning($"No saved snapshot for restart region: {region}");
             return true;
         }
 
         if (!snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, "Cannot resume login: invalid character snapshot.");
+            PluginLog.Warning("Cannot resume login: invalid character snapshot.");
             return true;
         }
 
@@ -220,7 +220,7 @@ internal sealed class ClientRestartService : IDisposable
 
         _save();
 
-        Log.Info(Name, $"Resuming login after restart: {snapshot}");
+        PluginLog.Information($"Resuming login after restart: {snapshot}");
 
         _login.Start(snapshot, _config.ServiceAccountIndex);
 
@@ -246,7 +246,7 @@ internal sealed class ClientRestartService : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error(Name, ex, "Failed to prepare client launch.");
+                PluginLog.Error(Name, ex, "Failed to prepare client launch.");
 
                 return false;
             }
@@ -267,13 +267,13 @@ internal sealed class ClientRestartService : IDisposable
                 UseShellExecute = true,
             });
 
-            Log.Info(Name, "Client launch requested successfully.");
+            PluginLog.Information("Client launch requested successfully.");
 
             return true;
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Failed to launch client.");
+            PluginLog.Error(Name, ex, "Failed to launch client.");
 
             return false;
         }
@@ -286,14 +286,14 @@ internal sealed class ClientRestartService : IDisposable
 
         if (string.IsNullOrWhiteSpace(launchPath))
         {
-            Log.Warn(Name, "Client launch path is not configured.");
+            PluginLog.Warning("Client launch path is not configured.");
             return false;
         }
 
         if (!launchPath.Contains("://", StringComparison.OrdinalIgnoreCase)
             && !File.Exists(launchPath))
         {
-            Log.Warn(Name, $"Launch target does not exist: {launchPath}");
+            PluginLog.Warning($"Launch target does not exist: {launchPath}");
             return false;
         }
 
@@ -310,7 +310,7 @@ internal sealed class ClientRestartService : IDisposable
 
             if (parsedRegion == null)
             {
-                Log.Warn(Name, "Invalid region. Usage: /viwirestart [NA|EU|OCE|JP]");
+                PluginLog.Warning("Invalid region. Usage: /viwirestart [NA|EU|OCE|JP]");
                 return;
             }
 
@@ -346,8 +346,8 @@ internal sealed class ClientRestartService : IDisposable
             });
 
         if (_commandRegistered)
-            Log.Info(Name, $"Registered {RestartCommand}.");
+            PluginLog.Information($"Registered {RestartCommand}.");
         else
-            Log.Warn(Name, $"Failed to register {RestartCommand}.");
+            PluginLog.Warning($"Failed to register {RestartCommand}.");
     }
 }

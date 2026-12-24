@@ -1,4 +1,5 @@
 namespace VIWI.Modules.Workshoppa.External;
+using static VIWI.Core.GlobalServices;
 
 internal sealed class ExternalPluginHandler
 {
@@ -20,11 +21,11 @@ internal sealed class ExternalPluginHandler
     {
         if (Saved)
         {
-            Log.Info("WorkshoppaExternal", "Not overwriting external plugin state");
+            PluginLog.Information("Not overwriting external plugin state");
             return;
         }
 
-        Log.Info("WorkshoppaExternal", "Saving external plugin state...");
+        PluginLog.Information("Saving external plugin state...");
         SaveYesAlreadyState();
         SavePandoraState();
         Saved = true;
@@ -35,7 +36,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("YesAlready.StopRequests", out var data) &&
             !data.Contains(nameof(Workshoppa)))
         {
-            Log.Debug("WorkshoppaExternal", "Disabling YesAlready");
+            PluginLog.Debug("Disabling YesAlready");
             data.Add(nameof(Workshoppa));
         }
     }
@@ -43,7 +44,7 @@ internal sealed class ExternalPluginHandler
     private void SavePandoraState()
     {
         _pandoraState = _pandoraIpc.DisableIfNecessary();
-        Log.Info("WorkshoppaExternal", $"Previous pandora feature state: {_pandoraState}");
+        PluginLog.Information($"Previous pandora feature state: {_pandoraState}");
     }
 
     /// <summary>
@@ -55,7 +56,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("TextAdvance.StopRequests", out var data) &&
             !data.Contains(nameof(Workshoppa)))
         {
-            Log.Debug("WorkshoppaExternal", "Disabling textadvance");
+            PluginLog.Debug("Disabling textadvance");
             data.Add(nameof(Workshoppa));
         }
     }
@@ -77,14 +78,14 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("YesAlready.StopRequests", out var data) &&
             data.Contains(nameof(Workshoppa)))
         {
-            Log.Debug("WorkshoppaExternal", "Restoring YesAlready");
+            PluginLog.Debug("Restoring YesAlready");
             data.Remove(nameof(Workshoppa));
         }
     }
 
     private void RestorePandora()
     {
-        Log.Info("WorkshoppaExternal", $"Restoring previous pandora state: {_pandoraState}");
+        PluginLog.Information($"Restoring previous pandora state: {_pandoraState}");
         if (_pandoraState == true)
             _pandoraIpc.Enable();
     }
@@ -94,7 +95,7 @@ internal sealed class ExternalPluginHandler
         if (_pluginInterface.TryGetData<HashSet<string>>("TextAdvance.StopRequests", out var data) &&
             data.Contains(nameof(Workshoppa)))
         {
-            Log.Debug("WorkshoppaExternal", "Restoring textadvance");
+            PluginLog.Debug("Restoring textadvance");
             data.Remove(nameof(Workshoppa));
         }
     }

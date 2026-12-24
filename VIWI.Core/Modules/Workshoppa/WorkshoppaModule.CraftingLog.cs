@@ -68,11 +68,11 @@ internal sealed partial class WorkshoppaModule
         if (!TryGetCurrentCraft(out var craft))
         {
             ChatGui.PrintError("[Workshoppa] Current craft was not found in WorkshopCache. Stopping.");
-            Log.Warn(Name, "TryGetCurrentCraft failed in SelectCraftCategory.");
+            PluginLog.Warning("TryGetCurrentCraft failed in SelectCraftCategory.");
             CurrentStage = Stage.RequestStop;
             return;
         }
-        Log.Info(Name, $"Selecting category {craft.Category} and type {craft.Type}");
+        PluginLog.Information($"Selecting category {craft.Category} and type {craft.Type}");
         var selectCategory = stackalloc AtkValue[]
         {
             new() { Type = AtkValueType.Int, Int = 2 },
@@ -92,7 +92,7 @@ internal sealed partial class WorkshoppaModule
         catch (Exception ex)
         {
             ChatGui.PrintError("[Workshoppa] That workshop category/type appears to be unavailable (likely not unlocked?). Stopping.");
-            Log.Error(Name, ex, $"FireCallback failed for {craft.Name}, Category={craft.Category} Type={craft.Type}.");
+            PluginLog.Error(Name, ex, $"FireCallback failed for {craft.Name}, Category={craft.Category} Type={craft.Type}.");
             CurrentStage = Stage.RequestStop;
             _continueAt = DateTime.Now.AddSeconds(0.5);
             return;
@@ -111,7 +111,7 @@ internal sealed partial class WorkshoppaModule
         if (!TryGetCurrentCraft(out var craft))
         {
             ChatGui.PrintError("[Workshoppa] Current craft was not found in WorkshopCache. Stopping.");
-            Log.Warn(Name, "TryGetCurrentCraft failed in SelectCraft.");
+            PluginLog.Warning("TryGetCurrentCraft failed in SelectCraft.");
             CurrentStage = Stage.RequestStop;
             return;
         }
@@ -128,12 +128,12 @@ internal sealed partial class WorkshoppaModule
 
         if (visibleItems.All(x => x.WorkshopItemId != craft.WorkshopItemId))
         {
-            Log.Warn(Name, $"Could not find {craft.Name} in current list, is it unlocked?");
+            PluginLog.Warning($"Could not find {craft.Name} in current list, is it unlocked?");
             CurrentStage = Stage.RequestStop;
             return;
         }
 
-        Log.Info(Name, $"Selecting craft {craft.WorkshopItemId}");
+        PluginLog.Information($"Selecting craft {craft.WorkshopItemId}");
         var selectCraft = stackalloc AtkValue[]
         {
             new() { Type = AtkValueType.Int, Int = 1 },
@@ -152,7 +152,7 @@ internal sealed partial class WorkshoppaModule
         catch (Exception ex)
         {
             ChatGui.PrintError("[Workshoppa] That workshop craft appears to be unavailable (likely not unlocked?). Stopping.");
-            Log.Error(Name, ex, $"FireCallback failed for {craft.Name}, Category={craft.Category} Type={craft.Type}.");
+            PluginLog.Error(Name, ex, $"FireCallback failed for {craft.Name}, Category={craft.Category} Type={craft.Type}.");
             CurrentStage = Stage.RequestStop;
             _continueAt = DateTime.Now.AddSeconds(0.5);
             return;

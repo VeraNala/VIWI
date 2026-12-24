@@ -113,7 +113,7 @@ internal sealed partial class WorkshoppaModule
         if (string.IsNullOrEmpty(text))
             return false;
 
-        Log.Verbose(Name, $"SelectSelectString({marker}): choice {choice}/{entries} '{text}'");
+        PluginLog.Verbose(Name, $"SelectSelectString({marker}): choice {choice}/{entries} '{text}'");
 
         if (!predicate(text))
             return false;
@@ -132,13 +132,13 @@ internal sealed partial class WorkshoppaModule
                 .Replace("\r", "", StringComparison.Ordinal);
             if (predicate(text))
             {
-                Log.Info(Name, $"Selecting choice {choice} for '{text}'");
+                PluginLog.Information($"Selecting choice {choice} for '{text}'");
                 addonSelectYesno->AtkUnitBase.FireCallbackInt(choice);
                 return true;
             }
             else
             {
-                Log.Verbose(Name, $"Text {text} does not match");
+                PluginLog.Verbose(Name, $"Text {text} does not match");
             }
         }
 
@@ -185,7 +185,7 @@ internal sealed partial class WorkshoppaModule
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Could not parse CompanyCraftMaterial info");
+            PluginLog.Error(Name, ex, "Could not parse CompanyCraftMaterial info");
         }
 
         return null;

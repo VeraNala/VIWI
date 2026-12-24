@@ -79,7 +79,7 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
         if (Instance == this)
             Instance = null;
 
-        Log.Info(Name, "Disposed.");
+        PluginLog.Information("Disposed.");
     }
 
     private void OnLogout(int type, int code)
@@ -93,7 +93,7 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
         if (!IsReconnectError(code))
             return;
 
-        Log.Info(Name, $"Disconnect detected! Type={type}, ErrorCode={code}");
+        PluginLog.Information($"Disconnect detected! Type={type}, ErrorCode={code}");
 
         if (_inErrorRecovery)
             return;
@@ -128,13 +128,13 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
 
         if (!snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, "Cannot reconnect: no valid login snapshot is available.");
+            PluginLog.Warning("Cannot reconnect: no valid login snapshot is available.");
 
             _reconnectRunning = false;
             return;
         }
 
-        Log.Info(Name, $"Starting reconnect: {snapshot.CharacterName}@{snapshot.HomeWorldName}");
+        PluginLog.Information($"Starting reconnect: {snapshot.CharacterName}@{snapshot.HomeWorldName}");
 
         _reconnectRunning = true;
 
@@ -151,7 +151,7 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
         if (!_reconnectRunning)
             return;
 
-        Log.Info(Name, "Reconnect successful.");
+        PluginLog.Information("Reconnect successful.");
 
         _loginService.NotifyLoggedIn();
 
@@ -187,7 +187,7 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
             _inErrorRecovery = true;
             _lastErrorEpisode = DateTime.UtcNow;
 
-            Log.Warn(Name, "Lobby error detected during reconnect. Clearing error and retrying.");
+            PluginLog.Warning("Lobby error detected during reconnect. Clearing error and retrying.");
 
             _loginService.Stop();
             _taskManager.Abort();
@@ -255,7 +255,7 @@ internal unsafe class ReconnectModule : VIWIModuleBase<LoginToolsConfig>
 
         button->ClickAddonButton(dialogue);
 
-        Log.Warn(Name, "Clicking Dialogue OK.");
+        PluginLog.Warning("Clicking Dialogue OK.");
 
         return true;
     }

@@ -27,6 +27,6 @@ global using VIWI.IPC;
 global using VIWI.Modules;
 global using VIWI.UI;
 global using VIWI.UI.Windows;
-global using VIWI.Utils;
+//global using VIWI.Utils;
 
 global using Sheets = Lumina.Excel.Sheets;

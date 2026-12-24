@@ -1,4 +1,5 @@
 using System.Reflection;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Core
 {
@@ -13,18 +14,18 @@ namespace VIWI.Core
         public static void Initialize(VIWIConfig config)
         {
             if (config == null)
-                throw new ArgumentNullException(nameof(config), "[VIWI] ModuleManager.Initialize received null config.");
+                throw new ArgumentNullException(nameof(config), "ModuleManager.Initialize received null config.");
 
             if (initialized)
             {
-                Log.Warn("ModuleManager", "Initialize called more than once; ignoring.");
+                PluginLog.Warning("Initialize called more than once; ignoring.");
                 return;
             }
 
             initialized = true;
             Config = config;
 
-            Log.Info("ModuleManager", "Loading VIWI modules...");
+            PluginLog.Information("Loading VIWI modules...");
 
             try
             {
@@ -39,10 +40,10 @@ namespace VIWI.Core
             }
             catch (Exception ex)
             {
-                Log.Error("ModuleManager", ex, $"Unexpected error during module scan: {ex}");
+                PluginLog.Error(ex, $"Unexpected error during module scan: {ex}");
             }
 
-            Log.Info("ModuleManager", $"Loaded {modules.Count} module(s).");
+            PluginLog.Information($"Loaded {modules.Count} module(s).");
         }
 
         public static void Dispose()
@@ -56,11 +57,11 @@ namespace VIWI.Core
                 try
                 {
                     module.Dispose();
-                    Log.Info("ModuleManager", $"Unloaded module: {module.Name}");
+                    PluginLog.Information($"Unloaded module: {module.Name}");
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("ModuleManager", ex, $"Error unloading module {module.Name}: {ex}");
+                    PluginLog.Error(ex, $"Error unloading module {module.Name}: {ex}");
                 }
             }
 
@@ -103,11 +104,11 @@ namespace VIWI.Core
                     modules.Add(module);
                     module.Initialize(config);
 
-                    Log.Info("ModuleManager", $"Loaded module: {module.Name}");
+                    PluginLog.Information($"Loaded module: {module.Name}");
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("ModuleManager", ex, $"Error loading module {type.FullName}: {ex}");
+                    PluginLog.Error(ex, $"Error loading module {type.FullName}: {ex}");
 
                     if (module != null)
                     {

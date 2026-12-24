@@ -50,7 +50,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
         LobbyErrors.ErrorDetected += OnLobbyError;
         Framework.Update += OnFrameworkUpdate;
         LoginTools.UpdateLobbyErrorHook();
-        Log.Info(Name, "AuthRecovery enabled.");
+        PluginLog.Information("AuthRecovery enabled.");
     }
 
     public override void Disable()
@@ -64,7 +64,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
 
         Interlocked.Exchange(ref _pendingAuthRecovery, 0);
         LoginTools.UpdateLobbyErrorHook();
-        Log.Info(Name, "AuthRecovery disabled.");
+        PluginLog.Information("AuthRecovery disabled.");
     }
     private void OnLobbyError(ushort errorCode)
     {
@@ -76,7 +76,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
 
         if (Interlocked.Exchange(ref _pendingAuthRecovery, 1) == 0)
         {
-            Log.Warn(Name, $"Authentication error detected: 0x{errorCode:X4}");
+            PluginLog.Warning($"Authentication error detected: 0x{errorCode:X4}");
         }
     }
     private void OnFrameworkUpdate(IFramework framework)
@@ -92,7 +92,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
 
         if (string.IsNullOrWhiteSpace(_configuration.ClientLaunchPath))
         {
-            Log.Warn(Name, "Cannot recover authentication: no launch path configured.");
+            PluginLog.Warning("Cannot recover authentication: no launch path configured.");
             return;
         }
 
@@ -103,8 +103,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
         {
             var remaining = AuthRestartCooldown - elapsed;
 
-            Log.Warn(Name,
-                $"Authentication recovery blocked by cooldown. " +
+            PluginLog.Warning($"Authentication recovery blocked by cooldown. " +
                 $"Remaining: {remaining.TotalSeconds:F0}s.");
 
             return;
@@ -112,7 +111,7 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
 
         var region = _configuration.CurrentRegion;
 
-        Log.Info(Name, $"Attempting authentication recovery. Region: {region}");
+        PluginLog.Information($"Attempting authentication recovery. Region: {region}");
 
         var previousRestart = _configuration.LastAuthRestartUtc;
 
@@ -124,11 +123,11 @@ internal sealed class AuthRecoveryModule : VIWIModuleBase<LoginToolsConfig>
             _configuration.LastAuthRestartUtc = previousRestart;
             SaveConfig();
 
-            Log.Warn(Name, "Authentication recovery request failed.");
+            PluginLog.Warning("Authentication recovery request failed.");
             return;
         }
 
-        Log.Info(Name, "Authentication recovery restart initiated.");
+        PluginLog.Information("Authentication recovery restart initiated.");
     }
 
     public override void Dispose()

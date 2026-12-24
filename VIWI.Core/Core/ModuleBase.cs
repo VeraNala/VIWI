@@ -1,3 +1,4 @@
+using static VIWI.Core.GlobalServices;
 namespace VIWI.Core
 {
     public abstract class VIWIModuleBase<TModuleConfig> : IVIWIModule
@@ -22,15 +23,15 @@ namespace VIWI.Core
             var branch = GetConfigBranch(config);
             if (branch == null)
             {
-                Log.Info($"{Name}", "No config branch detected, creating new config.");
+                PluginLog.Information("No config branch detected, creating new config.");
                 branch = CreateConfig();
                 SetConfigBranch(config, branch);
             }
 
             ModuleConfig = branch;
 
-            Log.Info($"{Name}", "Module initialized.");
-            Log.Info($"{Name}", $"Module Config Loaded. Enabled={GetEnabled(ModuleConfig)}");
+            PluginLog.Information("Module initialized.");
+            PluginLog.Information($"Module Config Loaded. Enabled={GetEnabled(ModuleConfig)}");
 
             /*if (GetEnabled(ModuleConfig))
                 Enable();*/

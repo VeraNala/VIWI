@@ -86,7 +86,7 @@ internal sealed partial class WorkshoppaModule
         }
         _stallTicks = 0;
         _lastProgressAt = DateTime.Now;
-        Log.Info(Name, "Leveling runtime state FULL reset.");
+        PluginLog.Information("Leveling runtime state FULL reset.");
     }
     private void ClampLevelingTargetsByCurrentLevel(IPlayerState ps)
     {
@@ -102,7 +102,7 @@ internal sealed partial class WorkshoppaModule
 
             active = false;
             SaveConfig();
-            Log.Info(Name, "Auto-disabled {label}: current {current} >= target {target}.");
+            PluginLog.Information("Auto-disabled {label}: current {current} >= target {target}.");
         }
 
         if (crp != null) Clamp(ref _configuration.CrpTargetActive, ps.GetClassJobLevel(crp.Value), _configuration.CrpTargetLevel, "CRP");
@@ -138,7 +138,7 @@ internal sealed partial class WorkshoppaModule
             }
             else if (_mergePending && SelectSelectString("Nothing", 3, s => s == "Nothing."))
             {
-                Log.Info(Name, "Merge Requested, Exiting menu.");
+                PluginLog.Information("Merge Requested, Exiting menu.");
                 CurrentStage = Stage.MergeStacks;
                 _continueAt = DateTime.Now.AddSeconds(0.25);
             }
@@ -149,7 +149,7 @@ internal sealed partial class WorkshoppaModule
             }
             else if (SelectSelectString("advance", 0, s => s.StartsWith("Advance to the next phase of production.", StringComparison.Ordinal)))
             {
-                Log.Info(Name, "Phase is complete");
+                PluginLog.Information("Phase is complete");
 
                 _configuration.CurrentlyCraftedItem!.PhasesComplete++;
                 _configuration.CurrentlyCraftedItem!.ContributedItemsInCurrentPhase = new();
@@ -160,25 +160,25 @@ internal sealed partial class WorkshoppaModule
             }
             else if (SelectSelectString("complete", 0, s => s.StartsWith("Complete the construction of", StringComparison.Ordinal)))
             {
-                Log.Info(Name, "Item is almost complete, confirming last cutscene");
+                PluginLog.Information("Item is almost complete, confirming last cutscene");
                 CurrentStage = Stage.TargetFabricationStation;
                 _continueAt = DateTime.Now.AddSeconds(1.5);
             }
             else if (SelectSelectString("collect", 0, s => s == "Collect finished product."))
             {
-                Log.Info(Name, "Item is complete");
+                PluginLog.Information("Item is complete");
                 CurrentStage = Stage.ConfirmCollectProduct;
                 _continueAt = DateTime.Now.AddSeconds(0.25);
             }
             else if (_configuration.Mode == TurnInMode.Leveling && SelectSelectString("Nothing", 1, s => s == "Nothing." && !AllLevelingMaterialsExhausted()))
             {
-                Log.Info(Name, "No Project Available, Materials not yet Exhausted, Restarting,");
+                PluginLog.Information("No Project Available, Materials not yet Exhausted, Restarting,");
                 CurrentStage = Stage.TakeItemFromQueue;
                 _continueAt = DateTime.Now.AddSeconds(0.2);
             }
             else if (_configuration.Mode == TurnInMode.Leveling && SelectSelectString("Nothing", 1, s => s == "Nothing." && AllLevelingMaterialsExhausted()))
             {
-                Log.Info(Name, "No Project or Materials Available, Stopping Leveling,");
+                PluginLog.Information("No Project or Materials Available, Stopping Leveling,");
                 CurrentStage = Stage.RequestStop;
                 _configuration.CurrentlyCraftedItem = null;
                 SaveConfig();
@@ -210,14 +210,14 @@ internal sealed partial class WorkshoppaModule
         CraftState? craftState = ReadCraftState(addonMaterialDelivery);
         if (craftState == null || craftState.ResultItem == 0)
         {
-            Log.Warn(Name, "Could not parse craft state");
+            PluginLog.Warning("Could not parse craft state");
             _continueAt = DateTime.Now.AddSeconds(0.5);
             return;
         }
 
         if (_configuration.CurrentlyCraftedItem!.UpdateFromCraftState(craftState))
         {
-            Log.Info(Name, "Saving updated current craft information");
+            PluginLog.Information("Saving updated current craft information");
             SaveConfig();
         }
 
@@ -247,7 +247,7 @@ internal sealed partial class WorkshoppaModule
 
         if (targetIndex == -1)
         {
-            Log.Info(Name, "[Workshoppa] No further eligible leveling items found in craft list; will proceed via discontinue/restart logic.");
+            PluginLog.Information("[Workshoppa] No further eligible leveling items found in craft list; will proceed via discontinue/restart logic.");
             if (ShouldDiscontinueLevelingProject())
             {
                 CurrentStage = Stage.CloseDeliveryMenu;
@@ -260,7 +260,7 @@ internal sealed partial class WorkshoppaModule
 
         if (!HasItemInSingleSlot(item.ItemId, item.ItemCountPerStep))
         {
-            Log.Debug(Name, $"Can't contribute item {item.ItemId} to craft, couldn't find {item.ItemCountPerStep}x in a single inventory slot");
+            PluginLog.Debug($"Can't contribute item {item.ItemId} to craft, couldn't find {item.ItemCountPerStep}x in a single inventory slot");
 
             InventoryManager* inventoryManager = InventoryManager.Instance();
             int itemCount = 0;
@@ -299,7 +299,7 @@ internal sealed partial class WorkshoppaModule
 
         _externalPluginHandler.SaveTextAdvance();
 
-        Log.Info(Name, $"Contributing Specific {item.ItemCountPerStep} x {SafeItemName(item.ItemName)} (itemId={item.ItemId})");
+        PluginLog.Information($"Contributing Specific {item.ItemCountPerStep} x {SafeItemName(item.ItemName)} (itemId={item.ItemId})");
         _contributingItemId = item.ItemId;
 
         var contributeMaterial = stackalloc AtkValue[]
@@ -325,14 +325,14 @@ internal sealed partial class WorkshoppaModule
         CraftState? craftState = ReadCraftState(addonMaterialDelivery);
         if (craftState == null || craftState.ResultItem == 0)
         {
-            Log.Warn(Name, "Could not parse craft state");
+            PluginLog.Warning("Could not parse craft state");
             _continueAt = DateTime.Now.AddSeconds(0.5);
             return;
         }
 
         if (_configuration.CurrentlyCraftedItem!.UpdateFromCraftState(craftState))
         {
-            Log.Info(Name, "Saving updated current craft information");
+            PluginLog.Information("Saving updated current craft information");
             SaveConfig();
         }
 
@@ -344,7 +344,7 @@ internal sealed partial class WorkshoppaModule
 
             if (!HasItemInSingleSlot(item.ItemId, item.ItemCountPerStep))
             {
-                Log.Debug(Name, $"Can't contribute item {item.ItemId} to craft, couldn't find {item.ItemCountPerStep}x in a single inventory slot");
+                PluginLog.Debug($"Can't contribute item {item.ItemId} to craft, couldn't find {item.ItemCountPerStep}x in a single inventory slot");
 
                 InventoryManager* inventoryManager = InventoryManager.Instance();
                 int itemCount = 0;
@@ -392,7 +392,7 @@ internal sealed partial class WorkshoppaModule
 
             _externalPluginHandler.SaveTextAdvance();
 
-            Log.Info(Name, $"Contributing {item.ItemCountPerStep} x {SafeItemName(item.ItemName)}");
+            PluginLog.Information($"Contributing {item.ItemCountPerStep} x {SafeItemName(item.ItemName)}");
             _contributingItemId = item.ItemId;
             var contributeMaterial = stackalloc AtkValue[]
             {
@@ -422,7 +422,7 @@ internal sealed partial class WorkshoppaModule
         var craftState = ReadCraftState(addonMaterialDelivery);
         if (craftState == null || craftState.ResultItem == 0)
         {
-            Log.Warn(Name, "Could not parse craft state");
+            PluginLog.Warning("Could not parse craft state");
             _continueAt = DateTime.Now.AddSeconds(0.2);
             return;
         }
@@ -468,7 +468,7 @@ internal sealed partial class WorkshoppaModule
         if (_turnins.TryGetValue(id, out var st) && st.Remaining > 0)
         {
             st.Remaining--;
-            Log.Info(Name, $"Leveling turn-in landed: itemId={id}. Remaining this project={st.Remaining}/{MaxTurninsPerProject}");
+            PluginLog.Information($"Leveling turn-in landed: itemId={id}. Remaining this project={st.Remaining}/{MaxTurninsPerProject}");
         }
 
         ClampLevelingTargetsByCurrentLevel(PlayerState);
@@ -505,11 +505,11 @@ internal sealed partial class WorkshoppaModule
             if (addonMaterialDelivery == null)
                 return false;
 
-            Log.Warn(Name, "Material delivery window is open, although unexpected... checking current craft");
+            PluginLog.Warning("Material delivery window is open, although unexpected... checking current craft");
             CraftState? craftState = ReadCraftState(addonMaterialDelivery);
             if (craftState == null || craftState.ResultItem == 0)
             {
-                Log.Debug(Name, "Unable to read craft state");
+                PluginLog.Debug("Unable to read craft state");
                 _continueAt = DateTime.Now.AddSeconds(0.2);
                 return false;
             }
@@ -517,12 +517,12 @@ internal sealed partial class WorkshoppaModule
             var craft = _workshopCache.Crafts.SingleOrDefault(x => x.ResultItem == craftState.ResultItem);
             if (craft == null || craft.WorkshopItemId != _configuration.CurrentlyCraftedItem.WorkshopItemId)
             {
-                Log.Debug(Name, "Unable to match currently crafted item with game state");
+                PluginLog.Debug("Unable to match currently crafted item with game state");
                 _continueAt = DateTime.Now.AddSeconds(0.2);
                 return false;
             }
 
-            Log.Info(Name, "Delivering materials for current active craft, switching to delivery");
+            PluginLog.Information("Delivering materials for current active craft, switching to delivery");
             return true;
         }
 
@@ -576,7 +576,7 @@ internal sealed partial class WorkshoppaModule
         if (AddonHelpers.TryGetAddonByName<AtkUnitBase>(GameGui, "SubmarinePartsMenu", out var addonMaterialDelivery) &&
             AddonState.IsAddonReady(addonMaterialDelivery))
         {
-            Log.Debug(Name, "Closing MaterialDelivery addon");
+            PluginLog.Debug("Closing MaterialDelivery addon");
             var values = stackalloc AtkValue[]
             {
                 new()
@@ -594,7 +594,7 @@ internal sealed partial class WorkshoppaModule
     private unsafe void RequestPostSetup(AddonEvent type, AddonArgs addon)
     {
         var addonRequest = (AddonRequest*)addon.Addon.Address;
-            Log.Verbose(Name, $"{nameof(RequestPostSetup)}: {CurrentStage}, {addonRequest->EntryCount}");
+            PluginLog.Verbose(Name, $"{nameof(RequestPostSetup)}: {CurrentStage}, {addonRequest->EntryCount}");
         if (CurrentStage != Stage.OpenRequestItemWindow)
             return;
 
@@ -632,7 +632,7 @@ internal sealed partial class WorkshoppaModule
 
     private unsafe void RequestPostRefresh(AddonEvent type, AddonArgs addon)
     {
-        Log.Verbose(Name, $"{nameof(RequestPostRefresh)}: {CurrentStage}");
+        PluginLog.Verbose(Name, $"{nameof(RequestPostRefresh)}: {CurrentStage}");
         if (CurrentStage != Stage.ConfirmRequestItemWindow)
             return;
 

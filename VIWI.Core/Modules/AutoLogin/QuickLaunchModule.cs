@@ -53,7 +53,7 @@ internal sealed class QuickLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
         _overlay.IsOpen = true;
 
-        Log.Info(Name, "Enabled.");
+        PluginLog.Information("Enabled.");
     }
 
     public override void Disable()
@@ -67,7 +67,7 @@ internal sealed class QuickLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
         _overlay = null;
 
-        Log.Info(Name, "Disabled.");
+        PluginLog.Information("Disabled.");
     }
 
     public override void Dispose()
@@ -89,14 +89,14 @@ internal sealed class QuickLaunchModule : VIWIModuleBase<LoginToolsConfig>
         if (!Snapshots.TryGetLast(region, out var snapshot) ||
             !snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, $"No valid snapshot for {region}.");
+            PluginLog.Warning($"No valid snapshot for {region}.");
             return;
         }
         _configuration.Current = snapshot.Copy();
         _configuration.CurrentRegion = region;
         SaveConfig();
 
-        Log.Info(Name, $"QuickLaunch -> {region}: {snapshot}");
+        PluginLog.Information($"QuickLaunch -> {region}: {snapshot}");
 
         Login.Start(snapshot, _configuration.ServiceAccountIndex);
     }
@@ -111,14 +111,14 @@ internal sealed class QuickLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
         if (string.IsNullOrWhiteSpace(_configuration.ClientLaunchPath))
         {
-            Log.Warn(Name, "Client launch path is not configured.");
+            PluginLog.Warning("Client launch path is not configured.");
             return false;
         }
 
         if (!Snapshots.TryGetLast(region, out var snapshot)
             || !snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, $"MultiLaunch: no valid snapshot for {region}.");
+            PluginLog.Warning($"MultiLaunch: no valid snapshot for {region}.");
             return false;
         }
 
@@ -130,11 +130,11 @@ internal sealed class QuickLaunchModule : VIWIModuleBase<LoginToolsConfig>
         if (!Restart.TryLaunchClient(request.RequestId))
         {
             Launch.RemoveRequest(request.RequestId);
-            Log.Warn(Name, $"MultiLaunch failed for {region}.");
+            PluginLog.Warning($"MultiLaunch failed for {region}.");
             return false;
         }
 
-        Log.Info(Name, $"MultiLaunch -> {region}: {snapshot} " + $"(Request: {request.RequestId})");
+        PluginLog.Information($"MultiLaunch -> {region}: {snapshot} " + $"(Request: {request.RequestId})");
         return true;
     }
 

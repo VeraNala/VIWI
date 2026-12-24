@@ -160,12 +160,12 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Dispose failed.");
+            PluginLog.Error(Name, ex, "Dispose failed.");
         }
         finally
         {
             if (Instance == this) Instance = null;
-            Log.Info(Name, "Disposed.");
+            PluginLog.Information("Disposed.");
         }
     }
 
@@ -185,7 +185,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
         {
             if (_currentStageInternal != value)
             {
-                Log.Debug(Name, $"Changing stage from {_currentStageInternal} to {value}");
+                PluginLog.Debug($"Changing stage from {_currentStageInternal} to {value}");
                 _currentStageInternal = value;
             }
 
@@ -365,7 +365,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                             break;
                         if (HasItemInSingleSlot(_mergeItemId, _mergeRequired))
                         {
-                            Log.Info(Name, $"Merge satisfied for {_mergeRequired}x {_mergeItemName}, resuming.");
+                            PluginLog.Information($"Merge satisfied for {_mergeRequired}x {_mergeItemName}, resuming.");
                             ClearMergeState();
                             CurrentStage = Stage.TargetFabricationStation;
                             MarkProgress();
@@ -374,7 +374,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
 
                         if (!_mergeRunner.TryStartMergeForItem(_mergeItemId))
                         {
-                            Log.Warn(Name, $"Merge pass could not start for {_mergeItemName} (plan empty or blocked).");
+                            PluginLog.Warning($"Merge pass could not start for {_mergeItemName} (plan empty or blocked).");
                             _mergeAttempts++;
                             if (_mergeAttempts >= MaxMergeAttempts)
                             {
@@ -386,7 +386,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                             }
                             break;
                         }
-                        Log.Info(Name, $"Merge pass {_mergeAttempts}/{MaxMergeAttempts} started for {_mergeItemName}...");
+                        PluginLog.Information($"Merge pass {_mergeAttempts}/{MaxMergeAttempts} started for {_mergeItemName}...");
                         CurrentStage = Stage.TargetFabricationStation;
                         _continueAt = DateTime.Now.AddSeconds(5);
                         break;
@@ -422,7 +422,7 @@ internal sealed partial class WorkshoppaModule : VIWIModuleBase<WorkshoppaConfig
                     break;
 
                 default:
-                    Log.Warn(Name, $"Unknown stage {CurrentStage}");
+                    PluginLog.Warning($"Unknown stage {CurrentStage}");
                     break;
             }
         }

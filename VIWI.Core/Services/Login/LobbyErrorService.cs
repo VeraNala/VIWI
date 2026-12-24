@@ -26,7 +26,7 @@ internal sealed class LobbyErrorService : IDisposable
     public LobbyErrorService(LoginToolsConfig config)
     {
         _config = config;
-        Log.Info(Name, "LobbyErrorService initialized.");
+        PluginLog.Information("LobbyErrorService initialized.");
     }
 
     public void Enable()
@@ -44,11 +44,11 @@ internal sealed class LobbyErrorService : IDisposable
                     LobbyErrorHandlerDetour);
             }
             _hook.Enable();
-            Log.Info(Name, "Lobby error hook enabled.");
+            PluginLog.Information("Lobby error hook enabled.");
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Failed to enable lobby error hook.");
+            PluginLog.Error(Name, ex, "Failed to enable lobby error hook.");
         }
     }
 
@@ -58,7 +58,7 @@ internal sealed class LobbyErrorService : IDisposable
             return;
 
         _hook!.Disable();
-        Log.Info(Name, "Lobby error hook disabled.");
+        PluginLog.Information("Lobby error hook disabled.");
     }
 
     private char LobbyErrorHandlerDetour(
@@ -76,7 +76,7 @@ internal sealed class LobbyErrorService : IDisposable
 
         if (error > 0)
         {
-            Log.Debug(Name, $"Lobby error detected: 0x{error16:X4}");
+            PluginLog.Debug($"Lobby error detected: 0x{error16:X4}");
 
             try
             {
@@ -84,7 +84,7 @@ internal sealed class LobbyErrorService : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error(Name, ex, "Lobby error subscriber failed.");
+                PluginLog.Error(Name, ex, "Lobby error subscriber failed.");
             }
 
             if (_config.ReconnectEnabled && error16 != AuthErrorCode)
@@ -105,6 +105,6 @@ internal sealed class LobbyErrorService : IDisposable
 
         ErrorDetected = null;
 
-        Log.Info(Name, "LobbyErrorService disposed.");
+        PluginLog.Information("LobbyErrorService disposed.");
     }
 }

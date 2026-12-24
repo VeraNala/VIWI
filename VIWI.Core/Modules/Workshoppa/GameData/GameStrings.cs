@@ -56,7 +56,7 @@ internal sealed class GameStrings
     }
     /*
         TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_TITLE => What would you like to do?
-        TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_CC_NOTE => View company crafting log.
+        TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_CC_NOTE => View company crafting PluginLog.
         TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_CC_SUPPLY => Contribute materials. (Quality: /100)
         TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_CC_BREAK => Discontinue project.
         TEXT_CMNDEFCOMPANYMANUFACTORY_00150_MENU_CC_GET_ITEM => Collect finished product.

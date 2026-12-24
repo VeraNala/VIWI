@@ -1,4 +1,5 @@
 using VIWI.Services.Login;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Core;
 
@@ -21,6 +22,7 @@ public sealed class VIWIPlugin : IDalamudPlugin
     IPlayerState playerState,
     IObjectTable objectTable,
     IDataManager dataManager,
+    IPluginLog pluginLog,
     ITextureProvider textureProvider,
     IGameGui gameGui,
     IFramework framework,
@@ -44,6 +46,7 @@ public sealed class VIWIPlugin : IDalamudPlugin
             playerState: playerState,
             objectTable: objectTable,
             dataManager: dataManager,
+            pluginLog: pluginLog,
             textureProvider: textureProvider,
             gameGui: gameGui,
             framework: framework,
@@ -63,7 +66,7 @@ public sealed class VIWIPlugin : IDalamudPlugin
         var raw = pluginInterface.GetPluginConfig();
 
         if (raw != null && raw is not VIWIConfig)
-            Log.Warn("Core", $"CONFIG mismatch: {raw.GetType().FullName} (expected {typeof(VIWIConfig).FullName}). Recreating defaults.");
+            PluginLog.Warning($"CONFIG mismatch: {raw.GetType().FullName} (expected {typeof(VIWIConfig).FullName}). Recreating defaults.");
 
         var config = raw as VIWIConfig ?? new VIWIConfig();
         config.Initialize(pluginInterface);
@@ -75,7 +78,7 @@ public sealed class VIWIPlugin : IDalamudPlugin
             this,
             [Module.DalamudReflector]);
 
-        Log.Info("Core", "ECommons loaded.");
+        PluginLog.Information("ECommons loaded.");
 
         DashboardWindow = new MainDashboardWindow(config);
         GlobalServices.DashboardWindow = DashboardWindow;
@@ -109,7 +112,7 @@ public sealed class VIWIPlugin : IDalamudPlugin
         ModuleManager.Dispose();
         LoginTools.Dispose();
         ECommonsMain.Dispose();
-        Log.Info(Name, "ECommons unloaded.");
+        PluginLog.Information("ECommons unloaded.");
     }
 
     private void ToggleMainUI() => DashboardWindow?.Toggle();

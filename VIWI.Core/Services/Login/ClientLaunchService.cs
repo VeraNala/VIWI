@@ -39,7 +39,7 @@ internal sealed class ClientLaunchService
     {
         if (!snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, "Cannot create request: invalid snapshot.");
+            PluginLog.Warning("Cannot create request: invalid snapshot.");
             return null;
         }
 
@@ -62,13 +62,13 @@ internal sealed class ClientLaunchService
 
             File.WriteAllText(path, json);
 
-            Log.Info(Name, $"Created launch request {request.RequestId} " + $"for {region}: {snapshot}");
+            PluginLog.Information($"Created launch request {request.RequestId} " + $"for {region}: {snapshot}");
 
             return request;
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, "Failed to create launch request.");
+            PluginLog.Error(Name, ex, "Failed to create launch request.");
 
             return null;
         }
@@ -83,7 +83,7 @@ internal sealed class ClientLaunchService
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, $"Failed to remove launch request {requestId}.");
+            PluginLog.Error(Name, ex, $"Failed to remove launch request {requestId}.");
         }
     }
     public ClientLaunchRequest? ConsumeRequest()
@@ -109,16 +109,16 @@ internal sealed class ClientLaunchService
 
             if (request == null || request.RequestId != requestId || request.IsExpired || request.SourceProcessId == Environment.ProcessId || request.Snapshot == null || !request.Snapshot.HasMinimumIdentity)
             {
-                Log.Warn(Name, "Invalid or expired launch request.");
+                PluginLog.Warning("Invalid or expired launch request.");
                 return null;
             }
 
-            Log.Info(Name, $"Consumed launch request {requestId} " + $"for {request.Region}: {request.Snapshot}");
+            PluginLog.Information($"Consumed launch request {requestId} " + $"for {request.Region}: {request.Snapshot}");
             return request;
         }
         catch (Exception ex)
         {
-            Log.Error(Name, ex, $"Failed to consume launch request {requestId}.");
+            PluginLog.Error(Name, ex, $"Failed to consume launch request {requestId}.");
 
             return null;
         }
@@ -130,7 +130,7 @@ internal sealed class ClientLaunchService
             }
             catch (Exception ex)
             {
-                Log.Error(Name, ex, "Failed to clean up claimed launch request.");
+                PluginLog.Error(Name, ex, "Failed to clean up claimed launch request.");
             }
         }
     }

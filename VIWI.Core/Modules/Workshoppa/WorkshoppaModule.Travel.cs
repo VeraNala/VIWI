@@ -22,7 +22,7 @@ internal sealed partial class WorkshoppaModule
         if (!_configuration.TeleToWorkshop || !ClientState.IsLoggedIn)
             return;
 
-        Log.Info(Name, "Auto-buy complete. Traveling to workshop...");
+        PluginLog.Information("Auto-buy complete. Traveling to workshop...");
         Chat.ExecuteCommand("/li ws");
 
         _workshopTravelState = WorkshopTravelState.WaitingForArrival;
@@ -42,7 +42,7 @@ internal sealed partial class WorkshoppaModule
                 {
                     if (WorkshopTerritories.Contains((ushort)ClientState.TerritoryType))
                     {
-                        Log.Info(Name, $"Arrived in workshop territory {ClientState.TerritoryType}.");
+                        PluginLog.Information($"Arrived in workshop territory {ClientState.TerritoryType}.");
                         _workshopTravelState = WorkshopTravelState.LockingOn;
                         _nextWorkshopTravelStep = DateTime.Now.AddMilliseconds(500);
                     }
@@ -58,7 +58,7 @@ internal sealed partial class WorkshoppaModule
                 {
                     if (WorkshoppaHelpers.Lockon())
                     {
-                        Log.Info(Name, "Locked onto fabrication station.");
+                        PluginLog.Information("Locked onto fabrication station.");
                         _workshopTravelState = WorkshopTravelState.Approaching;
                     }
 
@@ -72,7 +72,7 @@ internal sealed partial class WorkshoppaModule
 
                     if (WorkshoppaHelpers.AutomoveOffStation())
                     {
-                        Log.Info(Name, "Reached fabrication station.");
+                        PluginLog.Information("Reached fabrication station.");
                         _workshopTravelState = WorkshopTravelState.StartingQueue;
                     }
 
@@ -82,7 +82,7 @@ internal sealed partial class WorkshoppaModule
 
             case WorkshopTravelState.StartingQueue:
                 {
-                    Log.Info(Name, "Starting leveling queue.");
+                    PluginLog.Information("Starting leveling queue.");
                     _configuration.Mode = TurnInMode.Leveling;
                     CurrentStage = Stage.TakeItemFromQueue;
                     ResetLevelingRuntimeState();
@@ -93,7 +93,7 @@ internal sealed partial class WorkshoppaModule
 
             case WorkshopTravelState.Complete:
                 {
-                    Log.Info(Name, "Travel sequence & handoff complete.");
+                    PluginLog.Information("Travel sequence & handoff complete.");
                     _workshopTravelState = WorkshopTravelState.None;
                     break;
                 }

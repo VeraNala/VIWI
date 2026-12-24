@@ -44,12 +44,12 @@ internal sealed class LoginOnLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
     public override void Enable()
     {
-        Log.Info(Name, "LoginOnLaunch enabled.");
+        PluginLog.Information("LoginOnLaunch enabled.");
     }
 
     public override void Disable()
     {
-        Log.Info(Name, "LoginOnLaunch disabled.");
+        PluginLog.Information("LoginOnLaunch disabled.");
     }
 
     public override void Dispose()
@@ -70,19 +70,19 @@ internal sealed class LoginOnLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
         if (LoginTools.WasMultiLaunched)
         {
-            Log.Info(Name, "Skipping startup login: MultiLaunch detected.");
+            PluginLog.Information("Skipping startup login: MultiLaunch detected.");
             return;
         }
 
         if (_configuration.RestartingClient || LoginTools.Restart.WasRestarted)
         {
-            Log.Info(Name, "Skipping startup login: pending client restart.");
+            PluginLog.Information("Skipping startup login: pending client restart.");
             return;
         }
 
         if (ImGui.GetIO().KeyShift)
         {
-            Log.Info(Name, "Skipping startup login: Shift held.");
+            PluginLog.Information("Skipping startup login: Shift held.");
             return;
         }
 
@@ -90,11 +90,11 @@ internal sealed class LoginOnLaunchModule : VIWIModuleBase<LoginToolsConfig>
 
         if (!snapshot.HasMinimumIdentity)
         {
-            Log.Warn(Name, "Cannot login on launch: no valid snapshot.");
+            PluginLog.Warning("Cannot login on launch: no valid snapshot.");
             return;
         }
 
-        Log.Info(Name, $"Login on launch -> {snapshot}");
+        PluginLog.Information($"Login on launch -> {snapshot}");
 
         Login.Start(snapshot.Copy(), _configuration.ServiceAccountIndex);
     }

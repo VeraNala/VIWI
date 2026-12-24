@@ -38,6 +38,7 @@ public static class GlobalServices
         IPlayerState playerState,
         IObjectTable objectTable,
         IDataManager dataManager,
+        IPluginLog pluginLog,
         ITextureProvider textureProvider,
         IGameGui gameGui,
         IFramework framework,
@@ -52,7 +53,7 @@ public static class GlobalServices
         IKeyState keyState)
     {
         if (IsInitialized)
-            Log.Error("Services", null!, "Services already initialized.");
+            PluginLog.Error("Services", null!, "Services already initialized.");
 
         CorePlugin = corePlugin;
         PluginInterface = pluginInterface;
@@ -61,6 +62,7 @@ public static class GlobalServices
         PlayerState = playerState;
         ObjectTable = objectTable;
         DataManager = dataManager;
+        PluginLog = pluginLog;
         TextureProvider = textureProvider;
         GameGui = gameGui;
         Framework = framework;

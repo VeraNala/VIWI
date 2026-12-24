@@ -135,7 +135,7 @@ namespace VIWI.Modules.KitchenSink
             if (_weatherForecast != null)
                 _windowSystem.AddWindow(_weatherForecast);
 
-            Log.Info(Name, "Enabled.");
+            PluginLog.Information("Enabled.");
         }
         public override void Disable()
         {
@@ -163,14 +163,14 @@ namespace VIWI.Modules.KitchenSink
             _dropboxQueue?.Dispose();
             _characterSwitch?.Dispose();
 
-            Log.Info(Name, "Disabled.");
+            PluginLog.Information("Disabled.");
         }
         public override void Dispose()
         {
             Disable();
             if (Instance == this)
                 Instance = null;
-            Log.Info(Name, "Disposed");
+            PluginLog.Information("Disposed");
         }
     }
 }

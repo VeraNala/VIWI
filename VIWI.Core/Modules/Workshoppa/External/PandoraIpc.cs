@@ -1,5 +1,6 @@
 using Dalamud.Plugin.Ipc;
 using Dalamud.Plugin.Ipc.Exceptions;
+using static VIWI.Core.GlobalServices;
 
 namespace VIWI.Modules.Workshoppa.External;
 
@@ -21,7 +22,7 @@ internal sealed class PandoraIpc
         try
         {
             bool? enabled = _getEnabled.InvokeFunc(AutoTurnInFeature);
-            Log.Info("PandoraIpc", $"Pandora's {AutoTurnInFeature} is {enabled?.ToString() ?? "null"}");
+            PluginLog.Information($"Pandora's {AutoTurnInFeature} is {enabled?.ToString() ?? "null"}");
             if (enabled == true)
                 _setEnabled.InvokeAction(AutoTurnInFeature, false);
 
@@ -29,7 +30,7 @@ internal sealed class PandoraIpc
         }
         catch (IpcNotReadyError e)
         {
-            Log.Error("PandoraIpc", e, "Unable to read pandora state");
+            PluginLog.Error(e, "Unable to read pandora state");
             return null;
         }
     }
@@ -42,7 +43,7 @@ internal sealed class PandoraIpc
         }
         catch (IpcNotReadyError e)
         {
-            Log.Error("PandoraIpc", e, "Unable to restore pandora state");
+            PluginLog.Error(e, "Unable to restore pandora state");
         }
     }
 }

@@ -64,11 +64,20 @@ public sealed class AuthRecoveryPage : IDashboardPage
             config.AuthErrorEnabled ? "Yes" : "No - Click the OFF button to Enable Auth Recovery!"
         );
 
-        DrawSeparator();
+        ImGuiHelpers.ScaledDummy(8f);
+        ImGui.Separator();
+        ImGuiHelpers.ScaledDummy(8f);
 
         // ----------------------------
         // Description
         // ----------------------------
+        // ----------------------------
+        // Description
+        // ----------------------------
+
+        ImGui.TextUnformatted("Description:");
+        ImGuiHelpers.ScaledDummy(4f);
+
 
         ImGui.TextWrapped(
             "Auth Recovery detects authentication errors and attempts " +
@@ -76,7 +85,9 @@ public sealed class AuthRecoveryPage : IDashboardPage
             "the existing one."
         );
 
-        DrawSeparator();
+        ImGuiHelpers.ScaledDummy(8f);
+        ImGui.Separator();
+        ImGuiHelpers.ScaledDummy(8f);
 
         // ----------------------------
         // Client Launch Settings
@@ -155,8 +166,9 @@ public sealed class AuthRecoveryPage : IDashboardPage
 
         ImGui.TextDisabled("Manual command: /viwirestart [NA|EU|OCE|JP]");
 
-
-        DrawSeparator();
+        ImGuiHelpers.ScaledDummy(8f);
+        ImGui.Separator();
+        ImGuiHelpers.ScaledDummy(8f);
 
         // ----------------------------
         // Restart Behaviour
@@ -197,7 +209,9 @@ public sealed class AuthRecoveryPage : IDashboardPage
             ImGui.TextDisabled("No valid character snapshot available.");
         }
 
-        DrawSeparator();
+        ImGuiHelpers.ScaledDummy(8f);
+        ImGui.Separator();
+        ImGuiHelpers.ScaledDummy(8f);
 
         // ----------------------------
         // Setup Notes
@@ -274,12 +288,5 @@ public sealed class AuthRecoveryPage : IDashboardPage
             return (false, "Launch path does not exist.", Red);
 
         return (true, "Launch target exists.", Green);
-    }
-
-    private static void DrawSeparator()
-    {
-        ImGuiHelpers.ScaledDummy(8f);
-        ImGui.Separator();
-        ImGuiHelpers.ScaledDummy(8f);
     }
 }
